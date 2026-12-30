@@ -466,11 +466,21 @@ async function caerMoneda() {
   l.classList.add('estalla'); Confeti.lanzar(200); await wait(360);
 }
 
+/** El lema ocupa la pantalla él solo unos segundos (o hasta que lo toquen) y se va antes del resultado. */
+async function mostrarLema() {
+  const l = $('#lema');
+  $('#revisando').hidden = true;
+  l.className = 'lema entra'; l.hidden = false;
+  await Promise.race([wait(3200), new Promise((ok) => l.addEventListener('click', ok, { once: true }))]);
+  l.classList.add('sale'); await wait(REDUCE ? 0 : 450);
+  l.hidden = true;
+}
+
 let ultimo = null, enviando = false;
 async function procesar() {
   if (enviando) return; enviando = true;
   $('#revisando').hidden = false; $('#resultado').hidden = true;
-  $('#lanzada').className = 'lanzada';
+  $('#lanzada').className = 'lanzada'; $('#lema').hidden = true;
   await transicion('final');
   const [r] = await Promise.all([enviar(ultimo), wait(REDUCE ? 0 : 1800)]);   // un poco de suspenso con la moneda girando
   enviando = false;
@@ -488,6 +498,7 @@ async function procesar() {
     folio: r.folio || '', sorpresa: !!r.sorpresa, duplicado: !!r.duplicado, demo: !!r.demo };
   if (!r.demo) Candado.poner(v);                 // en modo demostración no se bloquea, para poder probar
   if (!REDUCE) await caerMoneda();
+  await mostrarLema();
   pintarResultado(v, true);
   $('#resultado').classList.add('entra');
   if (v.sorpresa || v.demo) Confeti.lanzar(220);

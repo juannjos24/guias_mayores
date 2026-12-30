@@ -356,9 +356,10 @@ html[data-estilo="5"] .sello { position: static; rotate: 0deg; margin: 0 auto; d
 .vivo .estalla .estallido { animation: onda .5s ease-out forwards; }
 .vivo .estalla .sombra-moneda { opacity: 0; }
 /* El lema, en letras grandes, sale de la explosión */
-.lema { max-width: 13em; text-wrap: balance; margin: 0 0 1.5rem; font: var(--titulo-peso) clamp(2rem, 9.5vw, 4.2rem)/1.04 var(--titulo); font-style: var(--titulo-estilo); text-transform: var(--titulo-caja); letter-spacing: var(--titulo-esp); background: var(--marca-fondo); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .1em; }
+.lema { max-width: 13em; text-wrap: balance; margin: 0; cursor: pointer; font: var(--titulo-peso) clamp(2rem, 9.5vw, 4.2rem)/1.04 var(--titulo); font-style: var(--titulo-estilo); text-transform: var(--titulo-caja); letter-spacing: var(--titulo-esp); background: var(--marca-fondo); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .1em; }
 .lema b { display: block; margin-top: .25em; font-size: 1.22em; font-weight: inherit; }
-.vivo .resultado.entra > .lema { animation: letras .85s cubic-bezier(.2, 1.35, .4, 1) both, brillar 6s ease-in-out .9s infinite; }
+.vivo .lema.sale { animation: fuera .45s ease-in forwards; }
+.vivo .lema.entra:not(.sale) { animation: letras .85s cubic-bezier(.2, 1.35, .4, 1) both, brillar 6s ease-in-out .9s infinite; }
 .resultado { display: flex; flex-direction: column; align-items: center; }
 .resultado h2 { margin-bottom: 1.3rem; }
 .texto { max-width: 30rem; margin: 1.3rem auto 0; }
@@ -387,6 +388,7 @@ footer { position: relative; z-index: 21; text-align: center; padding: 0 1rem 2.
 @keyframes aterriza { 0% { translate: 0 -6.5rem; transform: rotateX(0); animation-timing-function: cubic-bezier(.5, 0, 1, .7); } 60% { translate: 0 0; transform: rotateX(720deg); animation-timing-function: ease-out; } 80% { translate: 0 -1.1rem; transform: rotateX(720deg); animation-timing-function: ease-in; } 100% { translate: 0 0; transform: rotateX(720deg); } }
 @keyframes revienta { to { scale: 2.8; opacity: 0; filter: brightness(3); } }
 @keyframes onda { from { opacity: 1; scale: .3; } to { opacity: 0; scale: 7; } }
+@keyframes fuera { to { opacity: 0; scale: 1.12; filter: blur(8px); } }
 @keyframes letras { from { opacity: 0; scale: .2; filter: blur(6px) brightness(2.5); } }
 @keyframes brillar { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
 @keyframes latido { 50% { scale: 1.045; } }
