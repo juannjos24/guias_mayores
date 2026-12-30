@@ -19,23 +19,15 @@ Atajos en la dirección, para la directiva:
 | Agregar | Para qué |
 |---|---|
 | `?previa=1` | Ver la página como si el conteo ya hubiera terminado |
-| `?e=1` | Modo revisión: selector Op 1 a Op 5, botón "Ver conteo" y botón provisional para pasar del conteo sin esperar |
+| `?e=1` | Modo revisión: botón "Ver conteo" y botón provisional para pasar del conteo sin esperar |
 | `?nuevo=1` | Liberar el dispositivo para registrar a otra persona |
 
 Se combinan con `&`: `index.html?n=Juan&previa=1&e=1`.
 
-## Los 5 estilos
+## Estilo
 
-| # | Estilo | Aspecto | Animación de entrada | Cambio de pantalla |
-|---|---|---|---|---|
-| 1 | Imperial | Mármol púrpura, carmesí romano, oro y pergamino (Roman SD) | Sube suave; el pergamino se desenrolla | Fogonazo dorado |
-| 2 | Brutal | Neobrutalismo: crema, negro, bordes gruesos y sombras duras (Bebas Neue) | Cae de golpe, en saltos | Franjas amarillas y negras |
-| 3 | Editorial | Póster tipográfico blanco y negro (Yeseva One) | El texto sube detrás de una máscara | Cortina negra |
-| 4 | Pop | Azul rey y amarillo del Global Youth Day, menta de apoyo (Montserrat itálica) | Rebote tipo sticker | Círculo menta que crece |
-| 5 | Cine | Negro, rojo telón y oro de marquesina, con grano y barras de película (Bebas Neue) | Enfoque lento desde desenfocado | Quemado blanco |
-
-Se elige con `estilo` en `assets/js/config.js`. Cada estilo son solo variables al inicio de `style.css`.
-Las tipografías Roman SD, Bebas Neue y Yeseva One vienen de DaFont (libres); archivos y licencias en `assets/fonts/`.
+Se usa siempre el estilo 1, Imperial: mármol púrpura, carmesí romano, oro y pergamino (Roman SD).
+Las reglas de los otros cuatro siguen en `style.css` pero ya no se pueden elegir.
 
 ## Personalizar el nombre
 
@@ -104,7 +96,6 @@ Mientras `endpoint` esté vacío, la página corre en **modo demostración** (lo
 
 - Confirmar la **fecha del conteo** (`inicio`) y el lugar en `config.js` (hoy: 1 de enero de 2027, 12:00 a. m.).
   Ojo: el registro abre cuando termina el conteo y la playera se pide antes del 12 de enero.
-- Elegir el estilo (1 a 5).
 - Opcional: poner la misma fecha en `ABRE` de `Code.gs` para que el backend tampoco acepte registros antes.
 - Conectar el backend y pegar el `endpoint`.
 - Confirmar `BASE_URL` en `tools/build.js` y la URL de `og:image` en `index.html`.

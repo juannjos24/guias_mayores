@@ -13,8 +13,7 @@ window.CONFIG = {
   inicio: '2027-01-01T00:00:00-06:00',
   lugar: 'Iglesia Adventista de Portales',
 
-  /* Estilo visual: 1 Imperial · 2 Brutal · 3 Editorial · 4 Pop (colores GYD) · 5 Cine.
-     Para compararlos en vivo: agrega ?e=1 a la dirección y aparece un selector. */
+  /* Estilo visual: se usa siempre el 1 (Imperial). Los otros cuatro ya no se pueden elegir. */
   estilo: 1,
 
   /* Sorpresa para los primeros registros */

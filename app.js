@@ -37,12 +37,12 @@ if (INVITADO) {
 }
 $('#demo').hidden = !!(CFG.endpoint || CFG.respaldoUrl);
 
-/* ---------- Estilos (?e=1..5 muestra el selector para compararlos) ---------- */
+/* ---------- Estilo: solo queda el 1 (Imperial). ?e=1 abre el modo revisión ---------- */
 function ponerEstilo(e) {
   document.documentElement.dataset.estilo = e;
   $$('#estilos button').forEach((b) => b.classList.toggle('on', b.dataset.e === String(e)));
 }
-ponerEstilo(['1', '2', '3', '4', '5'].includes(params.get('e')) ? params.get('e') : (CFG.estilo || 1));
+ponerEstilo(1);
 if (params.has('e')) {
   $('#estilos').hidden = false;
   $$('#estilos [data-e]').forEach((b) => b.addEventListener('click', () => { ponerEstilo(b.dataset.e); irEtapa(etapaActual); }));
