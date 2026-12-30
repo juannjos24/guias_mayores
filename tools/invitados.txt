@@ -1,0 +1,2 @@
+# Un nombre por línea. Cada uno genera su carpeta (/juan/) con su propia vista previa de WhatsApp.
+Juan
