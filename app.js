@@ -290,6 +290,7 @@ form.addEventListener('input', refrescar);
 form.addEventListener('change', refrescar);
 refrescar();
 
+const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function validarPaso(n) {
   const falta = (c, msg) => { const el = form[c].focus ? form[c] : form[c][0]; el.focus(); return msg; };
   if (n === 1) {
@@ -301,6 +302,7 @@ function validarPaso(n) {
     const edad = parseInt(form.edad.value, 10);
     if (!(edad >= 5 && edad <= 99)) return falta('edad', 'Escribe tu edad.');
     if (digitos(form.telefono.value).length < 10) return falta('telefono', 'Tu teléfono debe tener 10 dígitos.');
+    if (!CORREO.test(form.correo.value.trim())) return falta('correo', 'Escribe un correo válido (si eres menor, puede ser el de tu responsable).');
     if (edad < 18) {
       if (!form.responsable.value.trim()) return falta('responsable', 'Escribe el nombre de tu responsable.');
       if (digitos(form.responsableTelefono.value).length < 10) return falta('responsableTelefono', 'El teléfono de tu responsable debe tener 10 dígitos.');
@@ -316,7 +318,7 @@ function recoger() {
     tipo: form.tipo.value,
     nombre: limpio(form.nombre.value, 60), apellidos: limpio(form.apellidos.value, 80),
     sexo: form.sexo.value, edad: parseInt(form.edad.value, 10),
-    telefono: digitos(form.telefono.value), alergias: limpio(form.alergias.value, 200) || 'Ninguna',
+    telefono: digitos(form.telefono.value), correo: limpio(form.correo.value, 120).toLowerCase(), alergias: limpio(form.alergias.value, 200) || 'Ninguna',
     responsable: menor ? limpio(form.responsable.value, 120) : '',
     responsableTelefono: menor ? digitos(form.responsableTelefono.value) : '',
     playera: ya ? 'Ya la pidió con Sociedad de Jóvenes' : 'Pedir con el club',
@@ -328,7 +330,7 @@ function recoger() {
 function filasResumen(d) {
   return [
     ['Registro', d.tipo], ['Nombre', `${d.nombre} ${d.apellidos}`], ['Sexo y edad', `${d.sexo}, ${d.edad} años`],
-    ['Teléfono', d.telefono], ['Alergias', d.alergias],
+    ['Teléfono', d.telefono], ['Correo', d.correo], ['Alergias', d.alergias],
     d.responsable ? ['Responsable', `${d.responsable} · ${d.responsableTelefono}`] : null,
     ['Playera', d.talla ? `${d.corte} talla ${d.talla} · $${CFG.playeraPrecio} MXN` : 'Ya la pedí con la Sociedad de Jóvenes'],
   ].filter(Boolean);

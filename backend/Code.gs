@@ -18,7 +18,7 @@ const CFG = {
 };
 
 const H_REG = ['Folio', 'Fecha', 'Tipo', 'Nombre', 'Apellidos', 'Sexo', 'Edad', 'Menor de edad', 'Teléfono', 'Alergias',
-  'Responsable', 'Tel. responsable', 'Playera GYD', 'Corte', 'Talla', 'Medidas', 'Sorpresa', 'Invitación'];
+  'Responsable', 'Tel. responsable', 'Playera GYD', 'Corte', 'Talla', 'Medidas', 'Sorpresa', 'Invitación', 'Correo'];
 const H_PLA = ['Folio', 'Nombre completo', 'Teléfono', 'Estatus', 'Corte', 'Talla', 'Monto a pagar', 'Pagado', 'Saldo', 'Entregada', 'Notas'];
 const YA = 'Ya la pidió con Sociedad de Jóvenes';
 
@@ -70,9 +70,10 @@ function doPost(e) {
   const tel = (v) => String(v || '').replace(/\D/g, '').slice(-10);
   const edad = parseInt(d.edad, 10);
   const r = { tipo: t(d.tipo, 20), nombre: t(d.nombre, 60), apellidos: t(d.apellidos, 80), sexo: t(d.sexo, 10), edad: edad,
-    telefono: tel(d.telefono), alergias: t(d.alergias, 200), responsable: t(d.responsable), responsableTelefono: tel(d.responsableTelefono),
+    telefono: tel(d.telefono), correo: t(d.correo, 120).toLowerCase(), alergias: t(d.alergias, 200), responsable: t(d.responsable), responsableTelefono: tel(d.responsableTelefono),
     playera: d.playera === YA ? YA : 'Pedir con el club', corte: t(d.corte, 20), talla: t(d.talla, 6), medidas: t(d.medidas, 20), invitacion: t(d.invitacion, 40) };
   if (!r.nombre || !r.apellidos || !(edad >= 5 && edad <= 99) || r.telefono.length < 10) return json_({ ok: false, mensaje: 'Faltan datos obligatorios.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.correo)) return json_({ ok: false, mensaje: 'Escribe un correo válido.' });
   if (edad < 18 && (!r.responsable || r.responsableTelefono.length < 10)) return json_({ ok: false, mensaje: 'Faltan los datos del responsable.' });
   if (r.playera === YA) { r.corte = r.talla = r.medidas = ''; }
 
@@ -93,7 +94,7 @@ function doPost(e) {
     folio = n + 1; sorpresa = folio <= CFG.SORPRESAS;
     const pide = r.playera !== YA;
     reg.appendRow([folio, new Date(), r.tipo, r.nombre, r.apellidos, r.sexo, r.edad, edad < 18 ? 'Sí' : 'No', "'" + r.telefono, r.alergias,
-      r.responsable, r.responsableTelefono ? "'" + r.responsableTelefono : '', r.playera, r.corte, r.talla, r.medidas, sorpresa ? 'Sí' : 'No', r.invitacion]);
+      r.responsable, r.responsableTelefono ? "'" + r.responsableTelefono : '', r.playera, r.corte, r.talla, r.medidas, sorpresa ? 'Sí' : 'No', r.invitacion, r.correo]);
     const fila = pla.getLastRow() + 1;
     pla.appendRow([folio, r.nombre + ' ' + r.apellidos, "'" + r.telefono, r.playera, r.corte, r.talla, pide ? CFG.PRECIO : 0, pide ? 0 : '', '', '', '']);
     if (pide) pla.getRange(fila, 9).setFormula('=G' + fila + '-H' + fila);
@@ -156,7 +157,7 @@ function correo_(r, folio, sorpresa) {
   const para = CFG.EMAIL || Session.getEffectiveUser().getEmail();
   const lineas = [
     ['Folio', folio + (sorpresa ? '  (con sorpresa)' : '')], ['Tipo', r.tipo], ['Nombre', r.nombre + ' ' + r.apellidos], ['Sexo', r.sexo], ['Edad', r.edad],
-    ['Teléfono', r.telefono], ['Alergias', r.alergias],
+    ['Teléfono', r.telefono], ['Correo', r.correo], ['Alergias', r.alergias],
     ['Responsable', r.responsable ? r.responsable + ' · ' + r.responsableTelefono : '—'],
     ['Playera GYD', r.talla ? r.corte + ' talla ' + r.talla + ' (' + r.medidas + ')' : r.playera],
   ];
@@ -188,6 +189,8 @@ function hoja_(ss, nombre, encabezados) {
   if (encabezados && h.getLastRow() === 0) {
     h.getRange(1, 1, 1, encabezados.length).setValues([encabezados]).setFontWeight('bold').setBackground('#1b1638').setFontColor('#f6e2a4');
     h.setFrozenRows(1);
+  } else if (encabezados && h.getLastColumn() < encabezados.length) {   // hoja creada con una versión anterior: agrega las columnas nuevas
+    h.getRange(1, 1, 1, encabezados.length).setValues([encabezados]).setFontWeight('bold').setBackground('#1b1638').setFontColor('#f6e2a4');
   }
   return h;
 }
