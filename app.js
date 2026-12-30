@@ -2,7 +2,7 @@
 /* ============================================================
    app.js — Invitación del Club de Guías Mayores Emperadores
    Va por pantallas ("etapas"); cada una reemplaza a la anterior:
-   conteo → (al llegar a cero) listo → carta → sorpresa → registro en 4 pasos → final.
+   conteo → (al llegar a cero) carta con las sorpresas → registro en 4 pasos → final.
    En la pantalla final se dice si alcanzó sorpresa o no (lo decide el backend por orden de llegada).
    El registro se envía una sola vez por dispositivo. Hay 5 estilos visuales (config.js → estilo).
    Los datos editables están en assets/js/config.js.
@@ -27,6 +27,7 @@ $$('[data-iglesia]').forEach((el) => { el.textContent = CFG.iglesia; });
 $$('[data-sorpresas]').forEach((el) => { el.textContent = CFG.sorpresas; });
 $$('[data-precio]').forEach((el) => { el.textContent = CFG.playeraPrecio; });
 $$('[data-limite]').forEach((el) => { el.textContent = CFG.playeraFechaLimite; });
+$$('[data-pago-limite]').forEach((el) => { el.textContent = CFG.pagoFechaLimite; });
 if (INVITADO) {
   $$('[data-nombre-coma]').forEach((el) => { el.textContent = INVITADO + ', '; });
   $$('[data-coma-nombre]').forEach((el) => { el.textContent = ', ' + INVITADO; });
@@ -47,7 +48,7 @@ if (params.has('e')) {
   $$('#estilos [data-e]').forEach((b) => b.addEventListener('click', () => { ponerEstilo(b.dataset.e); irEtapa(etapaActual); }));
   // Modo revisión: ver el conteo aunque ya haya pasado, y un botón provisional para seguir sin esperar
   $('#saltar').hidden = false;
-  $('#saltar').addEventListener('click', () => transicion('listo', true));
+  $('#saltar').addEventListener('click', () => transicion('carta', true));
   $('#ver-conteo').addEventListener('click', () => { irEtapa('conteo'); reloj(); });
 }
 
@@ -160,7 +161,7 @@ function reloj() {
   clearTimeout(tic);
   if (etapaActual !== 'conteo') return;
   let d = Math.max(0, Math.floor((INICIO - Date.now()) / 1000));
-  if (!d && !params.has('e')) { Confeti.lanzar(160); return transicion('listo', true); }   // el conteo terminó con la página abierta
+  if (!d && !params.has('e')) { Confeti.lanzar(160); return transicion('carta', true); }   // el conteo terminó con la página abierta
   const p = (n) => String(n).padStart(2, '0');
   $('#cd-d').textContent = p(Math.floor(d / 86400)); d %= 86400;
   $('#cd-h').textContent = p(Math.floor(d / 3600)); d %= 3600;
@@ -172,15 +173,10 @@ function reloj() {
 function arrancar() {
   const previo = Candado.leer();
   if (previo && previo.nombre) { pintarResultado(previo, false); return irEtapa('final'); }   // ya se registró
-  if (yaEsHora()) return irEtapa('listo');
+  if (yaEsHora()) return irEtapa('carta');
   irEtapa('conteo'); reloj();
 }
 
-$('#revelar').addEventListener('click', () => {
-  if (navigator.vibrate) navigator.vibrate([15, 30, 40]);
-  Confeti.lanzar(160);
-  transicion('carta', true);
-});
 $$('[data-ir]').forEach((b) => b.addEventListener('click', () => transicion(b.dataset.ir)));
 
 /* ---------- Monedas (sorpresas restantes) ---------- */
@@ -273,12 +269,28 @@ if (INVITADO) form.nombre.value = INVITADO;
 let paso = 1;
 const PASOS = 4;
 
+/** Lo que paga cada quien: plataforma (menos si ya tiene cuenta) + seguro + playera (si la pide con el club). */
+function costos(conCuenta, yaPlayera) {
+  const plataforma = conCuenta ? CFG.cuotaPlataformaConCuenta : CFG.cuotaPlataforma;
+  const seguro = CFG.cuotaSeguro, playera = yaPlayera ? 0 : CFG.playeraPrecio;
+  return { plataforma, seguro, playera, total: plataforma + seguro + playera };
+}
+const lineasCosto = (c, conCuenta) => [
+  [conCuenta ? 'Plataforma (ya tienes cuenta en Club Virtual)' : 'Plataforma (Club Virtual)', c.plataforma],
+  ['Seguro', c.seguro],
+  c.playera ? ['Playera Global Youth Day', c.playera] : null,
+].filter(Boolean);
+const desglose = (v) => [`plataforma $${v.plataforma}`, `seguro $${v.seguro}`, v.costoPlayera ? `playera $${v.costoPlayera}` : ''].filter(Boolean).join(' + ');
+
 const esMenor = () => { const e = parseInt(form.edad.value, 10); return e > 0 && e < 18; };
 function refrescar() {
   const ya = form.yaPlayera.checked;
   $('#menor').hidden = !esMenor();
   $('#probador').hidden = ya;
   $('#ya-ok').hidden = !ya;
+  const cv = form.clubVirtual.checked, c = costos(cv, ya);
+  $('#costo-lineas').innerHTML = lineasCosto(c, cv).map(([k, v]) => `<dt>${k}</dt><dd>$${v}</dd>`).join('');
+  $('#costo-total').textContent = `$${c.total} MXN`;
   // Sugiere el corte según sexo y edad mientras la persona no haya elegido uno
   if (!sel.manual) {
     const sexo = form.sexo.value, edad = parseInt(form.edad.value, 10);
@@ -290,6 +302,27 @@ form.addEventListener('input', refrescar);
 form.addEventListener('change', refrescar);
 refrescar();
 
+/** Fecha de nacimiento escrita como dd/mm/aa o dd/mm/aaaa → { texto: 'dd/mm/aaaa', edad } o null. */
+function leerNacimiento(v) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(String(v).trim());
+  if (!m) return null;
+  const hoy = new Date(), dd = +m[1], mm = +m[2];
+  let aa = +m[3];
+  if (m[3].length === 2) aa += aa <= hoy.getFullYear() % 100 ? 2000 : 1900;     // 05 → 2005, 98 → 1998
+  const f = new Date(aa, mm - 1, dd);
+  if (f.getFullYear() !== aa || f.getMonth() !== mm - 1 || f.getDate() !== dd || f > hoy) return null;
+  let edad = hoy.getFullYear() - aa;
+  if (hoy.getMonth() < mm - 1 || (hoy.getMonth() === mm - 1 && hoy.getDate() < dd)) edad--;
+  const p = (n) => String(n).padStart(2, '0');
+  return { texto: `${p(dd)}/${p(mm)}/${aa}`, edad };
+}
+// Pone las diagonales solas y calcula la edad (campo oculto) que usa el resto del formulario
+form.nacimiento.addEventListener('input', () => {
+  const d = digitos(form.nacimiento.value).slice(0, 8);
+  form.nacimiento.value = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/');
+  const n = leerNacimiento(form.nacimiento.value);
+  form.edad.value = n ? n.edad : '';
+});
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function validarPaso(n) {
   const falta = (c, msg) => { const el = form[c].focus ? form[c] : form[c][0]; el.focus(); return msg; };
@@ -300,7 +333,7 @@ function validarPaso(n) {
   if (n === 2) {
     if (!form.sexo.value) return falta('sexo', 'Selecciona tu sexo.');
     const edad = parseInt(form.edad.value, 10);
-    if (!(edad >= 5 && edad <= 99)) return falta('edad', 'Escribe tu edad.');
+    if (!(edad >= 5 && edad <= 99)) return falta('nacimiento', 'Escribe tu fecha de nacimiento como dd/mm/aaaa.');
     if (digitos(form.telefono.value).length < 10) return falta('telefono', 'Tu teléfono debe tener 10 dígitos.');
     if (!CORREO.test(form.correo.value.trim())) return falta('correo', 'Escribe un correo válido (si eres menor, puede ser el de tu responsable).');
     if (edad < 18) {
@@ -313,26 +346,29 @@ function validarPaso(n) {
 
 function recoger() {
   const ya = form.yaPlayera.checked, menor = esMenor();
+  const c = costos(form.clubVirtual.checked, ya);
   const [, w, h] = TALLAS[sel.corte].tallas.find((t) => t[0] === sel.talla);
   return {
     tipo: form.tipo.value,
     nombre: limpio(form.nombre.value, 60), apellidos: limpio(form.apellidos.value, 80),
-    sexo: form.sexo.value, edad: parseInt(form.edad.value, 10),
-    telefono: digitos(form.telefono.value), correo: limpio(form.correo.value, 120).toLowerCase(), alergias: limpio(form.alergias.value, 200) || 'Ninguna',
+    sexo: form.sexo.value, edad: parseInt(form.edad.value, 10), nacimiento: (leerNacimiento(form.nacimiento.value) || {}).texto || '',
+    telefono: digitos(form.telefono.value), correo: limpio(form.correo.value, 120).toLowerCase(), clubVirtual: form.clubVirtual.checked ? 'Sí' : 'No', alergias: limpio(form.alergias.value, 200) || 'Ninguna',
     responsable: menor ? limpio(form.responsable.value, 120) : '',
     responsableTelefono: menor ? digitos(form.responsableTelefono.value) : '',
     playera: ya ? 'Ya la pidió con Sociedad de Jóvenes' : 'Pedir con el club',
     corte: ya ? '' : TALLAS[sel.corte].nombre, talla: ya ? '' : sel.talla, medidas: ya ? '' : `${w} × ${h} cm`,
+    plataforma: c.plataforma, seguro: c.seguro, costoPlayera: c.playera, total: c.total,
     invitacion: INVITADO, sitio: form.sitio.value,
   };
 }
 
 function filasResumen(d) {
   return [
-    ['Registro', d.tipo], ['Nombre', `${d.nombre} ${d.apellidos}`], ['Sexo y edad', `${d.sexo}, ${d.edad} años`],
-    ['Teléfono', d.telefono], ['Correo', d.correo], ['Alergias', d.alergias],
+    ['Registro', d.tipo], ['Nombre', `${d.nombre} ${d.apellidos}`], ['Sexo y edad', `${d.sexo}, ${d.edad} años`], ['Nacimiento', d.nacimiento],
+    ['Teléfono', d.telefono], ['Correo', d.correo], ['Cuenta en Club Virtual', d.clubVirtual], ['Alergias', d.alergias],
     d.responsable ? ['Responsable', `${d.responsable} · ${d.responsableTelefono}`] : null,
-    ['Playera', d.talla ? `${d.corte} talla ${d.talla} · $${CFG.playeraPrecio} MXN` : 'Ya la pedí con la Sociedad de Jóvenes'],
+    ['Playera', d.talla ? `${d.corte} talla ${d.talla}` : 'Ya la pedí con la Sociedad de Jóvenes'],
+    ['Total a pagar', `$${d.total} MXN (${desglose(d)}), antes del ${CFG.pagoFechaLimite}`],
   ].filter(Boolean);
 }
 
@@ -392,8 +428,8 @@ function pintarResultado(v, recien) {
   }
   $('#exito-texto').textContent = v.demo ? ''
     : (v.duplicado ? 'Ya teníamos tu registro. ' : `Tu ${v.tipo.toLowerCase()} quedó lista. `)
-      + (v.talla ? `Apartamos tu playera ${v.corte.toLowerCase()} talla ${v.talla}: son $${CFG.playeraPrecio} MXN, a pagar antes del ${CFG.playeraFechaLimite}.`
-        : 'Tu playera ya la tienes pedida con la Sociedad de Jóvenes.');
+      + (v.talla ? `Apartamos tu playera ${v.corte.toLowerCase()} talla ${v.talla}.` : 'Tu playera ya la tienes pedida con la Sociedad de Jóvenes.')
+      + (v.total ? ` Tu inscripción es de $${v.total} MXN (${desglose(v)}), a pagar antes del ${CFG.pagoFechaLimite}.` : '');
   $('#exito-fecha').textContent = CFG.lugar ? `Nos vemos en ${CFG.lugar}.` : '';
 }
 
@@ -416,10 +452,25 @@ async function enviar(d) {
   return { ok: false, mensaje: r1 && r1.mensaje };
 }
 
+/** La moneda deja de volar: cae al piso, rebota y estalla. Después salen las letras del resultado. */
+async function caerMoneda() {
+  const l = $('#lanzada'), m = $('.moneda-gira', l);
+  // espera a que esté en lo más alto (fin de una subida) para que la caída no dé un brinco
+  await new Promise((ok) => {
+    const fin = (e) => { if (e.animationName === 'vuelo' && Math.round(e.elapsedTime / 0.6) % 2 === 1) { m.removeEventListener('animationiteration', fin); ok(); } };
+    m.addEventListener('animationiteration', fin);
+    setTimeout(ok, 1400);
+  });
+  l.classList.add('cayo'); await wait(540);
+  if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
+  l.classList.add('estalla'); Confeti.lanzar(200); await wait(360);
+}
+
 let ultimo = null, enviando = false;
 async function procesar() {
   if (enviando) return; enviando = true;
   $('#revisando').hidden = false; $('#resultado').hidden = true;
+  $('#lanzada').className = 'lanzada';
   await transicion('final');
   const [r] = await Promise.all([enviar(ultimo), wait(REDUCE ? 0 : 1800)]);   // un poco de suspenso con la moneda girando
   enviando = false;
@@ -433,12 +484,13 @@ async function procesar() {
     return irEtapa('fallo');
   }
   const v = { nombre: ultimo.nombre, sexo: ultimo.sexo, tipo: ultimo.tipo, corte: ultimo.corte, talla: ultimo.talla,
+    plataforma: ultimo.plataforma, seguro: ultimo.seguro, costoPlayera: ultimo.costoPlayera, total: ultimo.total,
     folio: r.folio || '', sorpresa: !!r.sorpresa, duplicado: !!r.duplicado, demo: !!r.demo };
   if (!r.demo) Candado.poner(v);                 // en modo demostración no se bloquea, para poder probar
+  if (!REDUCE) await caerMoneda();
   pintarResultado(v, true);
   $('#resultado').classList.add('entra');
   if (v.sorpresa || v.demo) Confeti.lanzar(220);
-  if (navigator.vibrate) navigator.vibrate([20, 40, 30]);
 }
 
 form.addEventListener('submit', (e) => {

@@ -13,12 +13,16 @@ const CFG = {
   EMAIL: '',              // a quién avisar. Vacío = el dueño de la hoja. Varios: 'a@x.com,b@x.com'
   SORPRESAS: 20,          // primeros N registros con sorpresa
   PRECIO: 120,            // precio de la playera (MXN)
+  PLATAFORMA: 30,         // registro en la plataforma (Club Virtual)
+  PLATAFORMA_CON_CUENTA: 15,   // si ya tiene cuenta en Club Virtual
+  SEGURO: 60,             // seguro
+  PAGO_LIMITE: '31 de enero',
   ADJUNTAR_EXCEL: true,   // adjuntar el .xlsx completo en cada correo
   ABRE: '',               // opcional: no aceptar registros antes de esta fecha, ej. '2027-01-09T16:00:00-06:00'
 };
 
 const H_REG = ['Folio', 'Fecha', 'Tipo', 'Nombre', 'Apellidos', 'Sexo', 'Edad', 'Menor de edad', 'Teléfono', 'Alergias',
-  'Responsable', 'Tel. responsable', 'Playera GYD', 'Corte', 'Talla', 'Medidas', 'Sorpresa', 'Invitación', 'Correo'];
+  'Responsable', 'Tel. responsable', 'Playera GYD', 'Corte', 'Talla', 'Medidas', 'Sorpresa', 'Invitación', 'Correo', 'Nacimiento', 'Club Virtual', 'Plataforma', 'Seguro', 'Playera $', 'Total a pagar'];
 const H_PLA = ['Folio', 'Nombre completo', 'Teléfono', 'Estatus', 'Corte', 'Talla', 'Monto a pagar', 'Pagado', 'Saldo', 'Entregada', 'Notas'];
 const YA = 'Ya la pidió con Sociedad de Jóvenes';
 
@@ -70,12 +74,16 @@ function doPost(e) {
   const tel = (v) => String(v || '').replace(/\D/g, '').slice(-10);
   const edad = parseInt(d.edad, 10);
   const r = { tipo: t(d.tipo, 20), nombre: t(d.nombre, 60), apellidos: t(d.apellidos, 80), sexo: t(d.sexo, 10), edad: edad,
-    telefono: tel(d.telefono), correo: t(d.correo, 120).toLowerCase(), alergias: t(d.alergias, 200), responsable: t(d.responsable), responsableTelefono: tel(d.responsableTelefono),
+    telefono: tel(d.telefono), correo: t(d.correo, 120).toLowerCase(), nacimiento: /^\d{2}\/\d{2}\/\d{4}$/.test(d.nacimiento) ? d.nacimiento : '', clubVirtual: d.clubVirtual === 'Sí' ? 'Sí' : 'No', alergias: t(d.alergias, 200), responsable: t(d.responsable), responsableTelefono: tel(d.responsableTelefono),
     playera: d.playera === YA ? YA : 'Pedir con el club', corte: t(d.corte, 20), talla: t(d.talla, 6), medidas: t(d.medidas, 20), invitacion: t(d.invitacion, 40) };
   if (!r.nombre || !r.apellidos || !(edad >= 5 && edad <= 99) || r.telefono.length < 10) return json_({ ok: false, mensaje: 'Faltan datos obligatorios.' });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(r.correo)) return json_({ ok: false, mensaje: 'Escribe un correo válido.' });
   if (edad < 18 && (!r.responsable || r.responsableTelefono.length < 10)) return json_({ ok: false, mensaje: 'Faltan los datos del responsable.' });
   if (r.playera === YA) { r.corte = r.talla = r.medidas = ''; }
+  // El costo se calcula aquí (no se confía en lo que mande la página)
+  r.plataforma = r.clubVirtual === 'Sí' ? CFG.PLATAFORMA_CON_CUENTA : CFG.PLATAFORMA;
+  r.seguro = CFG.SEGURO; r.costoPlayera = r.playera === YA ? 0 : CFG.PRECIO;
+  r.total = r.plataforma + r.seguro + r.costoPlayera;
 
   const lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return json_({ ok: false, mensaje: 'Hay muchos registros a la vez. Intenta de nuevo en un momento.' }); }
@@ -94,7 +102,7 @@ function doPost(e) {
     folio = n + 1; sorpresa = folio <= CFG.SORPRESAS;
     const pide = r.playera !== YA;
     reg.appendRow([folio, new Date(), r.tipo, r.nombre, r.apellidos, r.sexo, r.edad, edad < 18 ? 'Sí' : 'No', "'" + r.telefono, r.alergias,
-      r.responsable, r.responsableTelefono ? "'" + r.responsableTelefono : '', r.playera, r.corte, r.talla, r.medidas, sorpresa ? 'Sí' : 'No', r.invitacion, r.correo]);
+      r.responsable, r.responsableTelefono ? "'" + r.responsableTelefono : '', r.playera, r.corte, r.talla, r.medidas, sorpresa ? 'Sí' : 'No', r.invitacion, r.correo, r.nacimiento ? "'" + r.nacimiento : '', r.clubVirtual, r.plataforma, r.seguro, r.costoPlayera, r.total]);
     const fila = pla.getLastRow() + 1;
     pla.appendRow([folio, r.nombre + ' ' + r.apellidos, "'" + r.telefono, r.playera, r.corte, r.talla, pide ? CFG.PRECIO : 0, pide ? 0 : '', '', '', '']);
     if (pide) pla.getRange(fila, 9).setFormula('=G' + fila + '-H' + fila);
@@ -156,10 +164,12 @@ function correo_(r, folio, sorpresa) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const para = CFG.EMAIL || Session.getEffectiveUser().getEmail();
   const lineas = [
-    ['Folio', folio + (sorpresa ? '  (con sorpresa)' : '')], ['Tipo', r.tipo], ['Nombre', r.nombre + ' ' + r.apellidos], ['Sexo', r.sexo], ['Edad', r.edad],
+    ['Folio', folio + (sorpresa ? '  (con sorpresa)' : '')], ['Tipo', r.tipo], ['Nombre', r.nombre + ' ' + r.apellidos], ['Sexo', r.sexo], ['Edad', r.edad], ['Nacimiento', r.nacimiento || '—'], ['Cuenta en Club Virtual', r.clubVirtual],
     ['Teléfono', r.telefono], ['Correo', r.correo], ['Alergias', r.alergias],
     ['Responsable', r.responsable ? r.responsable + ' · ' + r.responsableTelefono : '—'],
     ['Playera GYD', r.talla ? r.corte + ' talla ' + r.talla + ' (' + r.medidas + ')' : r.playera],
+    ['Plataforma', '$' + r.plataforma + (r.clubVirtual === 'Sí' ? ' (ya tiene cuenta)' : '')], ['Seguro', '$' + r.seguro], ['Playera', '$' + r.costoPlayera],
+    ['TOTAL A PAGAR', '$' + r.total + ' MXN, antes del ' + CFG.PAGO_LIMITE],
   ];
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const opciones = {

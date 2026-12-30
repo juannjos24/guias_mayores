@@ -59,17 +59,7 @@
       <button class="provisional" id="saltar" type="button" hidden>Ver lo que sigue (provisional) →</button>
     </section>
 
-    <!-- 2 · Llegó el día -->
-    <section class="etapa" data-etapa="listo" hidden>
-      <div class="logo-caja"><img class="logo" src="assets/img/logo-emperadores.webp" alt="Escudo del club Emperadores" width="480" height="433"></div>
-      <p class="sobre">Club de Guías Mayores · <span data-iglesia></span></p>
-      <h1 class="marca">Emperadores</h1>
-      <p class="llamado"><span data-nombre-coma></span><span data-min>llegó el día.</span></p>
-      <p class="pronto">El registro ya está abierto y hay una invitación con tu nombre.</p>
-      <button class="btn grande" id="revelar" type="button">Revelar mi invitación</button>
-    </section>
-
-    <!-- 3 · La carta -->
+    <!-- 2 · La carta y las sorpresas -->
     <section class="etapa" data-etapa="carta" hidden>
       <div class="rollo">
         <div class="vara"></div>
@@ -86,20 +76,15 @@
         </article>
         <div class="vara"></div>
       </div>
-      <button class="btn grande" type="button" data-ir="sorpresa">Continuar</button>
-    </section>
-
-    <!-- 4 · Las sorpresas -->
-    <section class="etapa" data-etapa="sorpresa" hidden>
-      <p class="sobre">Para los primeros <span data-sorpresas></span> registros</p>
-      <h2>Hay una sorpresa esperándote</h2>
-      <div class="monedas" id="monedas" aria-hidden="true"></div>
-      <p class="quedan" id="quedan"></p>
-      <p class="nota-premio">Termina tu registro y descubre si una es tuya.</p>
+      <div class="sorpresa-mini">
+        <p class="sobre">Sorpresa para los primeros <span data-sorpresas></span> registros</p>
+        <div class="monedas" id="monedas" aria-hidden="true"></div>
+        <p class="quedan" id="quedan"></p>
+      </div>
       <button class="btn grande" type="button" data-ir="registro">Registrarme</button>
     </section>
 
-    <!-- 5 · El registro, por pasos -->
+    <!-- 3 · El registro, por pasos -->
     <section class="etapa" data-etapa="registro" hidden>
       <form class="mago tarjeta" id="form" data-paso="1" novalidate>
         <div class="mago-cabeza">
@@ -121,7 +106,7 @@
         <!-- 2 -->
         <fieldset class="paso" data-paso="2" hidden>
           <legend>Cuéntanos de ti</legend>
-          <div class="dos">
+          <div class="dos par">
             <div class="campo">
               <span>Sexo</span>
               <div class="opciones">
@@ -129,10 +114,12 @@
                 <label><input type="radio" name="sexo" value="Mujer"><span>Mujer</span></label>
               </div>
             </div>
-            <label class="campo"><span>Edad</span><input name="edad" type="number" inputmode="numeric" min="5" max="99"></label>
+            <label class="campo"><span>Fecha de nacimiento</span><input name="nacimiento" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="dd/mm/aaaa"></label>
+            <input type="hidden" name="edad">
           </div>
           <label class="campo"><span>Teléfono (WhatsApp)</span><input name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10 dígitos"></label>
           <label class="campo"><span>Correo electrónico</span><input name="correo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="tu@correo.com"></label>
+          <label class="casilla"><input type="checkbox" name="clubVirtual"><span>Ya tengo cuenta en Club Virtual</span></label>
           <label class="campo"><span>¿Alguna alergia o condición médica?</span><input name="alergias" maxlength="200" placeholder="Si no tienes, déjalo vacío"></label>
           <div class="menor" id="menor" hidden>
             <p class="aviso">Como eres menor de edad, necesitamos a tu responsable.</p>
@@ -177,6 +164,13 @@
               <p class="medidas" id="medidas"></p>
             </div>
           </div>
+
+          <div class="costo" aria-live="polite">
+            <p class="costo-titulo">Total de tu inscripción</p>
+            <dl id="costo-lineas"></dl>
+            <p class="costo-total"><span>Total</span><b id="costo-total"></b></p>
+            <p class="costo-nota">A pagar antes del <span data-pago-limite></span>.</p>
+          </div>
         </fieldset>
 
         <!-- 4 -->
@@ -197,14 +191,14 @@
 
     </section>
 
-    <!-- 6 · El resultado -->
+    <!-- 4 · El resultado -->
     <section class="etapa" data-etapa="final" hidden>
       <div class="revisando" id="revisando">
-        <div class="moneda-gira"><b>E</b></div>
+        <div class="lanzada" id="lanzada"><div class="moneda-gira"><b>E</b></div><i class="estallido"></i><i class="sombra-moneda"></i></div>
         <p>Sellando tu registro y revisando si te tocó sorpresa…</p>
       </div>
       <div class="resultado" id="resultado" hidden>
-        <div class="logo-caja"><img class="logo" src="assets/img/logo-emperadores.webp" alt="" width="480" height="433"></div>
+        <p class="lema">El poder, el honor y la gloria se conquistan juntos… <b>¡solo faltas tú!</b></p>
         <p class="sobre" id="exito-sobre"></p>
         <h2 id="exito-titulo"></h2>
         <div class="premio" id="premio"></div>

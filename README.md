@@ -6,11 +6,10 @@ Invitación interactiva y personalizada (HTML, CSS y JavaScript sin dependencias
 Va por **pantallas**: cada una reemplaza a la anterior (no hay que bajar una página larga).
 
 1. **Conteo** para el inicio de actividades. Mientras corre no hay nada más: "Espéralo muy pronto".
-2. **Llegó el día**: al terminar el conteo aparece el botón **Revelar mi invitación**.
-3. **La carta** personalizada ("¡Hola, Juan!").
-4. **Las sorpresas**: 20 monedas y cuántas quedan en ese momento.
-5. **Registro en 4 pasos**: tipo y nombre · datos (y responsable si es menor) · playera en 3D · revisar y sellar.
-6. **Resultado**: una moneda gira mientras se envía y después dice si **ganó sorpresa o no**. Lo decide el
+2. **La carta** personalizada ("¡Hola, Juan!") aparece sola al terminar el conteo. Debajo van las
+   20 monedas con cuántas sorpresas quedan y el botón **Registrarme**.
+3. **Registro en 4 pasos**: tipo y nombre · datos (y responsable si es menor) · playera en 3D · revisar y sellar.
+4. **Resultado**: una moneda gira mientras se envía y después dice si **ganó sorpresa o no**. Lo decide el
    backend por orden de llegada, así que es confiable aunque alguien más se registre al mismo tiempo.
 
 Un solo registro por dispositivo (cookie + localStorage): al volver solo se ve el resultado.
@@ -56,6 +55,13 @@ Las tipografías Roman SD, Bebas Neue y Yeseva One vienen de DaFont (libres); ar
 | `backend/Code.gs` | Backend en Google Apps Script |
 | `tools/build.js` | Páginas por invitado. Cambia `BASE_URL` si el repositorio se llama distinto |
 | `src/img/` | Imágenes de referencia renombradas (flyer, logos, Excel de ejemplo). La página no las usa |
+
+## Cuota de inscripción
+
+Se calcula sola en el paso de la playera, en la revisión, en el resultado y en el correo a la directiva:
+plataforma ($30, o $15 si ya tiene cuenta en Club Virtual) + seguro ($60) + playera ($120 si la pide con el club).
+Los montos y la fecha límite de pago están en `assets/js/config.js` (`cuotaPlataforma`, `cuotaPlataformaConCuenta`,
+`cuotaSeguro`, `playeraPrecio`, `pagoFechaLimite`) y repetidos en `CFG` de `backend/Code.gs`: si cambias uno, cambia los dos.
 
 ## Conectar el backend (una sola vez, 5 minutos)
 

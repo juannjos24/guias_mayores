@@ -20,6 +20,13 @@ window.CONFIG = {
   /* Sorpresa para los primeros registros */
   sorpresas: 20,
 
+  /* Cuota de inscripción: plataforma (Club Virtual) + seguro + playera (si la pide con el club).
+     Con todo son $210; con cuenta en Club Virtual y playera pedida en otro lado, $75. */
+  cuotaPlataforma: 30,            // registro nuevo en la plataforma
+  cuotaPlataformaConCuenta: 15,   // si ya tiene cuenta en Club Virtual
+  cuotaSeguro: 60,
+  pagoFechaLimite: '31 de enero',
+
   /* Playera oficial Global Youth Day */
   playeraPrecio: 120,
   playeraFechaLimite: '12 de enero',
