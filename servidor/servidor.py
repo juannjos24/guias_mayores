@@ -148,8 +148,9 @@ def excel():
     return ruta
 
 
-def cuerpo_correo(r):
-    """El correo con el aspecto de la invitación: púrpura, oro y pergamino."""
+def cuerpo_correo(r, inscrito=False):
+    """El correo con el aspecto de la invitación: púrpura, oro y pergamino.
+    inscrito=True es la confirmación para quien se registró (sin datos de nadie más)."""
     x = lambda v: html.escape(str(v))
     filas = [('Registro', r['tipo']), ('Nombre', r['nombre'] + ' ' + r['apellidos']), ('Sexo y edad', '%s, %s años' % (r['sexo'], r['edad'])),
              ('Nacimiento', r['nacimiento'] or '—'), ('Teléfono', r['telefono']), ('Correo', r['correo']),
@@ -163,14 +164,24 @@ def cuerpo_correo(r):
         '<tr><td style="%scolor:#7a6238;font-size:12px;letter-spacing:1px;text-transform:uppercase;font-family:Arial,sans-serif">%s</td>'
         '<td style="%scolor:#2b1d0e;font-weight:bold;text-align:right">%s%s</td></tr>' % (td, x(k), td, der, x(v)) for k, v in pares)
     texto = '\n'.join('%s: %s' % p for p in filas + [(k, '$%s' % v) for k, v in costos] + [('TOTAL A PAGAR', '$%s MXN, antes del %s' % (r['total'], PAGO_LIMITE))])
+    gano = r['sorpresa'] == 'Sí'
+    if inscrito:
+        sub = 'Tu registro quedó sellado · folio #%s' % r['folio']
+        titulo = x('¡Bienvenid%s, %s!' % ('a' if r['sexo'] == 'Mujer' else 'o', r['nombre'].split(' ')[0]))
+        mensaje = ('¡Ganaste una de las %s sorpresas! Te la entregamos en el club. ' % SORPRESAS if gano else '') + \
+                  'Estos son los datos que registraste. Si algo está mal, responde a este correo.'
+        nota = '<p style="margin:12px 0 4px;color:#2b1d0e;font-family:Georgia,serif;font-size:15px;line-height:1.5">%s</p>' % x(mensaje)
+        saludo = '%s\n%s\n\n' % ('¡Bienvenid%s a Emperadores!' % ('a' if r['sexo'] == 'Mujer' else 'o'), mensaje)
+    else:
+        sub, titulo, nota, saludo = 'Registro #%s%s' % (r['folio'], ' · con sorpresa' if gano else ''), x(r['nombre'] + ' ' + r['apellidos']), '', ''
     cuerpo = '''<div style="margin:0;padding:24px 12px;background:#1b1638">
 <table role="presentation" align="center" width="100%%" style="max-width:560px;border-collapse:collapse">
 <tr><td style="padding:8px 0 18px;text-align:center;font-family:Georgia,serif">
   <div style="color:#d4af5a;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-family:Arial,sans-serif">Club de Guías Mayores · Portales</div>
   <div style="color:#f6e2a4;font-size:34px;letter-spacing:4px;text-transform:uppercase">Emperadores</div>
-  <div style="color:#c2b5cb;font-size:14px">Registro #%s%s</div></td></tr>
+  <div style="color:#c2b5cb;font-size:14px">%s</div></td></tr>
 <tr><td style="background:#efe2c0;border-top:6px solid #a47a2c;border-bottom:6px solid #a47a2c;padding:22px 24px">
-  <div style="color:#8e1f2c;font-family:Georgia,serif;font-size:22px;letter-spacing:2px;text-transform:uppercase;border-bottom:2px solid #8e1f2c;padding-bottom:8px">%s</div>
+  <div style="color:#8e1f2c;font-family:Georgia,serif;font-size:22px;letter-spacing:2px;text-transform:uppercase;border-bottom:2px solid #8e1f2c;padding-bottom:8px">%s</div>%s
   <table role="presentation" width="100%%" style="border-collapse:collapse">%s</table>
   <div style="margin-top:20px;color:#8e1f2c;font-family:Arial,sans-serif;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase">Cuota de inscripción</div>
   <table role="presentation" width="100%%" style="border-collapse:collapse">%s</table>
@@ -179,30 +190,38 @@ def cuerpo_correo(r):
     <td style="padding:12px 14px;color:#f6e2a4;font-family:Georgia,serif;font-size:26px;font-weight:bold;text-align:right">$%s MXN</td></tr></table>
 </td></tr>
 <tr><td style="padding:16px 0;text-align:center;color:#c2b5cb;font-family:Georgia,serif;font-style:italic;font-size:14px">El poder, el honor y la gloria se conquistan juntos.</td></tr>
-</table></div>''' % (r['folio'], ' · con sorpresa' if r['sorpresa'] == 'Sí' else '', x(r['nombre'] + ' ' + r['apellidos']),
-                     tabla(filas), tabla(costos, '$'), x(PAGO_LIMITE), r['total'])
-    return texto, cuerpo
+</table></div>''' % (sub, titulo, nota, tabla(filas), tabla(costos, '$'), x(PAGO_LIMITE), r['total'])
+    return (saludo + texto if inscrito else texto), cuerpo
+
+
+def mensaje(r, para, inscrito=False):
+    texto, cuerpo = cuerpo_correo(r, inscrito)
+    m = EmailMessage()
+    m['Subject'] = ('Tu registro en el Club Emperadores · folio #%s' % r['folio']) if inscrito \
+        else 'Registro #%s · %s %s · Emperadores' % (r['folio'], r['nombre'], r['apellidos'])
+    m['From'] = 'Club Emperadores <%s>' % GMAIL_USUARIO
+    m['To'] = para
+    if inscrito: m['Reply-To'] = CORREO_PARA
+    m.set_content(texto); m.add_alternative(cuerpo, subtype='html')
+    return m, cuerpo
 
 
 def avisar(r):
+    """Correo a la directiva (con el Excel completo) y, si está activado, confirmación a quien se inscribió (sin Excel)."""
     try:
-        texto, cuerpo = cuerpo_correo(r)
-        m = EmailMessage()
-        m['Subject'] = 'Registro #%s · %s %s · Emperadores' % (r['folio'], r['nombre'], r['apellidos'])
-        m['From'] = 'Club Emperadores <%s>' % GMAIL_USUARIO
-        m['To'] = CORREO_PARA
-        if COPIA_AL_INSCRITO: m['Cc'] = r['correo']
-        m.set_content(texto); m.add_alternative(cuerpo, subtype='html')
+        m, cuerpo = mensaje(r, CORREO_PARA)
         with candado: ruta = excel()
         with open(ruta, 'rb') as f:
             m.add_attachment(f.read(), maintype='application', subtype='vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                              filename='Registro Emperadores.xlsx')
+        envios = [m] + ([mensaje(r, r['correo'], True)[0]] if COPIA_AL_INSCRITO else [])
         if not (GMAIL_USUARIO and GMAIL_CLAVE):                 # sin Gmail configurado: deja el correo en un archivo para revisarlo
             with open(os.path.join(DATOS, 'ultimo-correo.html'), 'w', encoding='utf8') as f: f.write(cuerpo)
             return print('Gmail sin configurar: el registro #%s se guardó, el correo no se envió.' % r['folio'], flush=True)
         with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=30) as s:
-            s.login(GMAIL_USUARIO, GMAIL_CLAVE); s.send_message(m)
-        print('Correo enviado: registro #%s' % r['folio'], flush=True)
+            s.login(GMAIL_USUARIO, GMAIL_CLAVE)
+            for e in envios: s.send_message(e)
+        print('Correo enviado: registro #%s (%s mensaje%s)' % (r['folio'], len(envios), 's' if len(envios) > 1 else ''), flush=True)
     except Exception as err:                                    # el registro ya quedó guardado
         print('No se pudo enviar el correo del registro #%s: %r' % (r.get('folio'), err), flush=True)
 
