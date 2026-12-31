@@ -13,7 +13,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const BASE_URL = 'https://juannjos24.github.io/invitacion_guias_mayores/';   // ← cámbiala si el repo o el usuario es otro
+const BASE_URL = 'https://juannjos24.github.io/guias_mayores/';   // ← cámbiala si el repo o el usuario es otro
 const NO_OG = process.argv.includes('--no-og');
 
 const nombres = fs.readFileSync(path.join(__dirname, 'invitados.txt'), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));

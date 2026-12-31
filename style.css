@@ -202,6 +202,7 @@ html[data-estilo="4"] .marca { filter: drop-shadow(0 5px 0 #ffd60a) drop-shadow(
 .pronto b { color: var(--acento-claro); font-size: 1.15em; }
 .adelanto { margin: 1.5rem 0 0; padding: .65rem 1.1rem; font: 700 .85rem var(--ui); color: var(--adelanto-texto, var(--acento-claro)); background: var(--adelanto-fondo, none); border: var(--adelanto-borde, 2px dashed currentColor); border-radius: var(--reloj-radio); }
 .provisional { margin-top: 1.4rem; padding: .6rem 1rem; font: 600 .8rem var(--ui); color: var(--tenue); background: none; border: 1px dotted currentColor; cursor: pointer; }
+.estilos span { align-self: center; margin-right: .4rem; color: #d4af5a; letter-spacing: .1em; text-transform: uppercase; }
 .estilos .aparte { margin-left: .5rem; border-style: dashed; }
 
 /* ---------- Tarjeta (carta y registro) ---------- */

@@ -11,17 +11,17 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Juan, tienes una invitación de Emperadores">
   <meta property="og:description" content="Tienes una invitación del Club de Guías Mayores Emperadores. Los primeros 20 en registrarse se llevan una sorpresa.">
-  <meta property="og:image" content="https://juannjos24.github.io/invitacion_guias_mayores/assets/og/juan.jpg">
+  <meta property="og:image" content="https://juannjos24.github.io/guias_mayores/assets/og/juan.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:url" content="https://juannjos24.github.io/invitacion_guias_mayores/juan/">
+  <meta property="og:url" content="https://juannjos24.github.io/guias_mayores/juan/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/img/favicon.png" type="image/png">
   <meta name="theme-color" content="#170c22">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <canvas id="polvo" aria-hidden="true"></canvas>
@@ -29,10 +29,13 @@
   <div class="telon" id="telon" aria-hidden="true"></div>
   <div class="demo" id="demo" hidden>Modo demostración: los registros todavía no se guardan.</div>
 
-  <!-- Solo aparece con ?e= en la dirección: modo revisión de la directiva -->
+  <!-- Modo revisión de la directiva: solo aparece con la llave -->
   <div class="estilos" id="estilos" hidden>
-    <button type="button" data-e="1">Op 1</button>
-    <button type="button" id="ver-conteo" class="aparte">Ver conteo</button>
+    <span>Modo revisión</span>
+    <button type="button" id="ver-conteo">Ver conteo</button>
+    <button type="button" id="ver-carta">Saltar el conteo</button>
+    <button type="button" id="otro-registro">Registrar a otra persona</button>
+    <button type="button" id="salir-revision" class="aparte">Salir</button>
   </div>
 
   <!-- Cada <section class="etapa"> es una pantalla: solo se ve una a la vez -->
@@ -218,7 +221,7 @@
 
   <footer>Club de Guías Mayores Emperadores · <span data-iglesia></span></footer>
 
-  <script src="assets/js/config.js?v=8"></script>
-  <script src="app.js?v=7"></script>
+  <script src="assets/js/config.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

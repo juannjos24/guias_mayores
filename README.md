@@ -14,15 +14,13 @@ Va por **pantallas**: cada una reemplaza a la anterior (no hay que bajar una pá
 
 Un solo registro por dispositivo (cookie + localStorage): al volver solo se ve el resultado.
 
-Atajos en la dirección, para la directiva:
+### Modo revisión (solo la directiva)
 
-| Agregar | Para qué |
-|---|---|
-| `?previa=1` | Ver la página como si el conteo ya hubiera terminado |
-| `?e=1` | Modo revisión: botón "Ver conteo" y botón provisional para pasar del conteo sin esperar |
-| `?nuevo=1` | Liberar el dispositivo para registrar a otra persona |
-
-Se combinan con `&`: `index.html?n=Juan&previa=1&e=1`.
+Se entra una vez con `…/?k=LA_LLAVE`. La llave desaparece de la dirección al instante y queda guardada en ese
+dispositivo; arriba aparece la barra **Modo revisión** con: *Ver conteo*, *Saltar el conteo*, *Registrar a otra
+persona* (libera el dispositivo) y *Salir*. En el repositorio solo está la huella de la llave (`llaveHash` en
+`config.js`); la llave real está en el servidor (`EMP_LLAVE`). Sin ella no se puede saltar el conteo desde la
+página, y el servidor rechaza registros antes de `EMP_ABRE`.
 
 ## Estilo
 
@@ -106,7 +104,7 @@ En la hoja de cálculo aparece el menú **Emperadores** (recarga la hoja si no l
 - **Borrar todos los registros (reinicia las sorpresas)**: deja «Registros» y «Playeras» vacías. Las sorpresas
   se cuentan por número de filas, así que vuelven a 20. Úsalo solo antes de abrir el registro.
 
-Para registrarte otra vez desde el mismo dispositivo agrega `?nuevo=1` a la dirección.
+Para registrarte otra vez desde el mismo dispositivo usa «Registrar a otra persona» en la barra del modo revisión.
 
 ### El libro
 

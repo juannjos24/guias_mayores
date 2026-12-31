@@ -29,6 +29,7 @@ PRECIO, PLATAFORMA, PLATAFORMA_CUENTA, SEGURO = (int(E(k, d)) for k, d in
     (('EMP_PRECIO', '120'), ('EMP_PLATAFORMA', '30'), ('EMP_PLATAFORMA_CON_CUENTA', '15'), ('EMP_SEGURO', '60')))
 PAGO_LIMITE = E('EMP_PAGO_LIMITE', '31 de enero')
 ABRE = E('EMP_ABRE', '')                      # opcional: '2027-01-01T00:00:00-06:00'
+LLAVE = E('EMP_LLAVE', '')                    # llave del modo revisión: con ella sí se registra antes de ABRE
 GMAIL_USUARIO, GMAIL_CLAVE = E('EMP_GMAIL_USUARIO', ''), E('EMP_GMAIL_CLAVE', '').replace(' ', '')
 CORREO_PARA = E('EMP_CORREO_PARA', '') or GMAIL_USUARIO          # varios separados por coma
 COPIA_AL_INSCRITO = E('EMP_COPIA_AL_INSCRITO', '0') == '1'
@@ -91,7 +92,8 @@ def limpiar(d):
 
 
 def registrar(d):
-    if ABRE and datetime.now(ZONA) < datetime.fromisoformat(ABRE):
+    con_llave = bool(LLAVE) and hmac.compare_digest(str(d.get('llave') or '').encode(), LLAVE.encode())
+    if ABRE and datetime.now(ZONA) < datetime.fromisoformat(ABRE) and not con_llave:
         return {'ok': False, 'mensaje': 'El registro todavía no abre. Espéralo muy pronto.'}
     if d.get('sitio'): return {'ok': True}                      # campo trampa: lo llenó un bot
     r, error = limpiar(d)

@@ -37,7 +37,7 @@ En la página: `endpoint: 'https://IP-CON-GUIONES.sslip.io/emperadores/api'`.
 | Bitácora | `journalctl -u emperadores -f` |
 
 Los datos están en `/var/lib/emperadores/` (`registros.db` y `Registro Emperadores.xlsx`).
-Para probar otra vez desde el mismo dispositivo: `?nuevo=1` en la dirección de la invitación.
+Para probar otra vez desde el mismo dispositivo: «Registrar a otra persona» en la barra del modo revisión.
 
 ## Instalación actual
 

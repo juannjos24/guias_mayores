@@ -9,9 +9,14 @@ window.CONFIG = {
   /* Conteo para el inicio de actividades. Mientras no llegue a cero la página solo muestra el conteo;
      al terminar se habilita "Revelar mi invitación" y el registro.
      Formato ISO con zona horaria de CDMX (-06:00).
-     Para ver la página como si ya hubiera terminado el conteo: agrega ?previa=1 a la dirección. */
+     Para verla antes: modo revisión (ver llaveHash, abajo). */
   inicio: '2027-01-01T00:00:00-06:00',
   lugar: 'Iglesia Adventista de Portales',
+
+  /* Modo revisión (solo la directiva): se abre entrando una vez con ?k=LA_LLAVE. La llave se borra de la
+     dirección al instante y queda guardada en ese dispositivo. Aquí solo va su huella (SHA-256), no la llave.
+     Sin la llave nadie puede saltarse el conteo, y el servidor tampoco acepta registros antes de la fecha. */
+  llaveHash: '671a48c23f3b789285219d1acfb3b5a41d2f6841600e57c957d7e8c4dd5183ba',
 
   /* Estilo visual: se usa siempre el 1 (Imperial). Los otros cuatro ya no se pueden elegir. */
   estilo: 1,

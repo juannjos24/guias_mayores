@@ -37,19 +37,33 @@ if (INVITADO) {
 }
 $('#demo').hidden = !!(CFG.endpoint || CFG.respaldoUrl || CFG.formulario);
 
-/* ---------- Estilo: solo queda el 1 (Imperial). ?e=1 abre el modo revisión ---------- */
-function ponerEstilo(e) {
-  document.documentElement.dataset.estilo = e;
-  $$('#estilos button').forEach((b) => b.classList.toggle('on', b.dataset.e === String(e)));
-}
-ponerEstilo(1);
-if (params.has('e')) {
-  $('#estilos').hidden = false;
-  $$('#estilos [data-e]').forEach((b) => b.addEventListener('click', () => { ponerEstilo(b.dataset.e); irEtapa(etapaActual); }));
-  // Modo revisión: ver el conteo aunque ya haya pasado, y un botón provisional para seguir sin esperar
-  $('#saltar').hidden = false;
+/* ---------- Estilo: solo queda el 1 (Imperial) ---------- */
+document.documentElement.dataset.estilo = 1;
+
+/* ---------- Modo revisión: solo con la llave de la directiva ----------
+   Se entra una vez con ?k=LLAVE. La llave se quita de la dirección al instante, se compara con su huella
+   (config.js) y se guarda en el dispositivo. Con ella se puede saltar el conteo y registrar antes de la fecha
+   (el servidor también la pide). Sin ella esos atajos no existen. */
+const LLAVE_REV = 'emperadores_llave';
+let REVISION = false, llaveRev = '';
+async function abrirRevision() {
+  let k = params.get('k');
+  if (k !== null) {                                              // fuera de la dirección y del historial
+    params.delete('k');
+    history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash);
+  }
+  k = k || leer(LLAVE_REV);
+  if (!k || !CFG.llaveHash || !(window.crypto && crypto.subtle)) return;
+  const huella = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k)))]
+    .map((b) => b.toString(16).padStart(2, '0')).join('');
+  if (huella !== CFG.llaveHash) { try { localStorage.removeItem(LLAVE_REV); } catch (e) { /* modo privado */ } return; }
+  guardar(LLAVE_REV, k); REVISION = true; llaveRev = k;
+  $('#estilos').hidden = false; $('#saltar').hidden = false;
   $('#saltar').addEventListener('click', () => transicion('carta', true));
+  $('#ver-carta').addEventListener('click', () => transicion('carta', true));
   $('#ver-conteo').addEventListener('click', () => { irEtapa('conteo'); reloj(); });
+  $('#otro-registro').addEventListener('click', () => { Candado.quitar(); location.reload(); });
+  $('#salir-revision').addEventListener('click', () => { try { localStorage.removeItem(LLAVE_REV); } catch (e) { /* modo privado */ } location.reload(); });
 }
 
 /* ---------- Polvo de oro de fondo ---------- */
@@ -129,11 +143,10 @@ const Candado = {
     document.cookie = `${LLAVE}=; max-age=0; path=/`;
   },
 };
-if (params.has('nuevo')) Candado.quitar();       // ?nuevo=1 libera el dispositivo (para la directiva)
 
 /* ---------- Etapas: solo se ve una pantalla a la vez ---------- */
 const INICIO = new Date(CFG.inicio).getTime();
-const yaEsHora = () => params.has('previa') || !(INICIO > Date.now());   // ?previa=1 salta el conteo
+const yaEsHora = () => !(INICIO > Date.now());
 let etapaActual = '';
 function irEtapa(nombre) {
   etapaActual = nombre;
@@ -161,7 +174,7 @@ function reloj() {
   clearTimeout(tic);
   if (etapaActual !== 'conteo') return;
   let d = Math.max(0, Math.floor((INICIO - Date.now()) / 1000));
-  if (!d && !params.has('e')) { Confeti.lanzar(160); return transicion('carta', true); }   // el conteo terminó con la página abierta
+  if (!d && !REVISION) { Confeti.lanzar(160); return transicion('carta', true); }   // el conteo terminó con la página abierta
   const p = (n) => String(n).padStart(2, '0');
   $('#cd-d').textContent = p(Math.floor(d / 86400)); d %= 86400;
   $('#cd-h').textContent = p(Math.floor(d / 3600)); d %= 3600;
@@ -358,7 +371,7 @@ function recoger() {
     playera: ya ? 'Ya la pidió con otro club o con Sociedad de Jóvenes' : 'Pedir con el club',
     corte: ya ? '' : TALLAS[sel.corte].nombre, talla: ya ? '' : sel.talla, medidas: ya ? '' : `${w} × ${h} cm`,
     plataforma: c.plataforma, seguro: c.seguro, costoPlayera: c.playera, total: c.total,
-    invitacion: INVITADO, sitio: form.sitio.value,
+    invitacion: INVITADO, sitio: form.sitio.value, llave: llaveRev,
   };
 }
 
@@ -458,7 +471,7 @@ async function enviar(d) {
     ? fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
         .then((r) => r.json()).catch(() => null)
     : Promise.resolve(null);
-  const { sitio, ...plano } = d;
+  const { sitio, llave, ...plano } = d;
   const via2 = CFG.respaldoUrl
     ? fetch(CFG.respaldoUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ _subject: `Registro Emperadores: ${d.nombre} ${d.apellidos}`, _template: 'table', ...plano }) })
@@ -531,4 +544,4 @@ form.addEventListener('submit', (e) => {
 });
 $('#reintentar').addEventListener('click', procesar);
 
-arrancar();
+abrirRevision().catch(() => {}).then(arrancar);
