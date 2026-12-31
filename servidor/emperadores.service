@@ -1,0 +1,19 @@
+[Unit]
+Description=Backend de la invitación del Club Emperadores
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/emperadores/servidor.py
+EnvironmentFile=/etc/emperadores.env
+Environment=EMP_DATOS=/var/lib/emperadores EMP_PUERTO=8003
+DynamicUser=yes
+StateDirectory=emperadores
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
