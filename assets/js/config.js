@@ -18,9 +18,6 @@ window.CONFIG = {
      Sin la llave nadie puede saltarse el conteo, y el servidor tampoco acepta registros antes de la fecha. */
   llaveHash: '671a48c23f3b789285219d1acfb3b5a41d2f6841600e57c957d7e8c4dd5183ba',
 
-  /* Estilo visual: se usa siempre el 1 (Imperial). Los otros cuatro ya no se pueden elegir. */
-  estilo: 1,
-
   /* Sorpresa para los primeros registros */
   sorpresas: 20,
 
@@ -35,17 +32,8 @@ window.CONFIG = {
   playeraPrecio: 120,
   playeraFechaLimite: '12 de enero',
 
-  /* VÍA SIN SCRIPT — Formulario de Google. No necesita Apps Script: la página manda el registro al
-     formulario, las respuestas caen en su hoja de cálculo (privada, en tu Drive; se baja como Excel)
-     y Google te avisa por correo de cada respuesta. Pega aquí el «enlace prellenado» del formulario,
-     llenando cada pregunta con el nombre de su dato (tipo, nombre, apellidos…). Pasos en el README.
-     Por esta vía la página no puede saber quién ganó sorpresa: lo confirma la directiva con el
-     orden de llegada de la hoja. */
-  formulario: '',
-
-  /* VÍA 1 — Backend que guarda el registro, manda el correo con el Excel adjunto y devuelve
-     cuántas sorpresas quedan. Hoy es el servidor propio (carpeta servidor/, ver servidor/LEEME.md).
-     También sirve la URL /exec de Google Apps Script (backend/Code.gs).
+  /* VÍA 1 — Servidor de la directiva: guarda el registro, manda los correos (a la directiva con el
+     Excel y la confirmación a quien se inscribe) y devuelve cuántas sorpresas quedan.
      OJO: la dirección lleva la IP del servidor; si la IP cambia hay que actualizarla aquí.
      Mientras esté vacío la página funciona en MODO DEMOSTRACIÓN (no guarda nada). */
   endpoint: 'https://18-226-82-148.sslip.io/emperadores/api',

@@ -1,2 +1,5 @@
 .claude/
 .DS_Store
+
+# El backend vive en el servidor, no en GitHub (copia local de trabajo)
+servidor/

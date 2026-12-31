@@ -6,11 +6,9 @@
      4 Pop        colores y garabatos del Global Youth Day · rebote tipo sticker · telón: círculo menta
      5 Cine       negro, grano y barras de película · enfoque lento · telón: quemado blanco
    Cada estilo solo cambia variables; la estructura es la misma.
-   Tipografías de DaFont (libres): Roman SD, Bebas Neue, Yeseva One. Texto: Montserrat / Cormorant.
+   Tipografía de DaFont (libre): Roman SD. Texto: Montserrat / Cormorant.
    ============================================================ */
 @font-face { font-family: 'Roman SD'; src: url('assets/fonts/RomanSD.ttf') format('truetype'); font-display: swap; }
-@font-face { font-family: 'Bebas Neue'; src: url('assets/fonts/BebasNeue-Regular.ttf') format('truetype'); font-display: swap; }
-@font-face { font-family: 'Yeseva One'; src: url('assets/fonts/YesevaOne-Regular.ttf') format('truetype'); font-display: swap; }
 
 :root {
   --ui: 'Montserrat', system-ui, sans-serif;
@@ -42,99 +40,14 @@
 }
 
 /* ===== 2 · Brutal ===== */
-html[data-estilo="1"], html[data-estilo="4"], html[data-estilo="5"] { --adorno-alto: 14px; }
-html[data-estilo="2"] {
-  --fondo-color: #f4ecd8; --fondo: radial-gradient(rgba(20, 20, 20, .16) 1.2px, transparent 1.3px) 0 0 / 22px 22px, #f4ecd8;
-  --texto: #141414; --tenue: #4a4a4a; --acento: #5b21b6; --acento-claro: #5b21b6;
-  --titulo: 'Bebas Neue', 'Montserrat', sans-serif; --titulo-esp: .02em;
-  --prosa: 'Montserrat', system-ui, sans-serif; --prosa-tam: 1.05rem; --prosa-peso: 600;
-  --marca-tam: clamp(3.4rem, 19vw, 9rem); --marca-fondo: linear-gradient(#141414, #141414);
-  --logo-fondo: #141414; --logo-relleno: 1rem; --logo-borde: 4px solid #141414; --logo-sombra: 8px 8px 0 #ffd60a; --logo-giro: -3deg; --logo-filtro: none;
-  --reloj-fondo: #ffd60a; --reloj-borde: 4px solid #141414; --reloj-arriba: 4px solid #141414; --reloj-num: #141414; --reloj-sombra: 6px 6px 0 #141414;
-  --tarjeta-fondo: #fff; --tarjeta-texto: #141414; --tarjeta-tenue: #4a4a4a; --tarjeta-acento: #5b21b6;
-  --tarjeta-borde: 4px solid #141414; --tarjeta-radio: 0; --tarjeta-sombra: 10px 10px 0 #141414;
-  --campo-fondo: #fff; --campo-borde: 3px solid #141414; --campo-radio: 0;
-  --btn-fondo: #5b21b6; --btn-texto: #fff; --btn-borde: 4px solid #141414; --btn-radio: 0; --btn-sombra: 6px 6px 0 #141414; --btn-caja: uppercase;
-  --btn2-fondo: #ffd60a; --btn2-texto: #141414;
-  --moneda-fondo: #ffd60a; --moneda-texto: #141414; --moneda-sombra: inset 0 0 0 3px #141414, 4px 4px 0 #141414;
-  --sello-fondo: #141414; --sello-radio: 0;
-  --telon: repeating-linear-gradient(45deg, #ffd60a 0 28px, #141414 28px 56px);
-  --rotulo-fondo: #141414; --rotulo-texto: #ffd60a; --adelanto-fondo: #fff; --adelanto-texto: #141414; --adelanto-borde: 3px dashed #141414;
-  --entra: golpe .45s steps(4, end) both; --paso-ret: 70ms;
-}
+html[data-estilo="1"] { --adorno-alto: 14px; }
 
 /* ===== 3 · Editorial ===== */
-html[data-estilo="3"] {
-  --fondo-color: #f3f0e8; --fondo: linear-gradient(90deg, rgba(0, 0, 0, .07) 1px, transparent 1px) 1.2rem 0 / calc((100% - 2.4rem) / 4) 100%, #f3f0e8;
-  --texto: #111; --tenue: #5c5a55; --acento: #7a1fa2; --acento-claro: #7a1fa2;
-  --titulo: 'Yeseva One', Georgia, serif; --titulo-caja: none; --titulo-esp: -.01em;
-  --prosa: 'Montserrat', system-ui, sans-serif; --prosa-tam: 1.05rem; --prosa-peso: 500;
-  --marca-tam: clamp(2.5rem, 13.5vw, 7.5rem); --marca-fondo: linear-gradient(#111, #111);
-  --logo-fondo: #111; --logo-relleno: 1.1rem; --logo-radio: 50%; --logo-filtro: none;
-  --reloj-fondo: none; --reloj-arriba: 3px solid #111; --reloj-num: #111;
-  --tarjeta-fondo: #fffdf8; --tarjeta-texto: #111; --tarjeta-tenue: #5c5a55; --tarjeta-acento: #7a1fa2;
-  --tarjeta-borde: 0; --tarjeta-radio: 0; --tarjeta-sombra: 0 -6px 0 #111 inset, 0 1px 0 rgba(0, 0, 0, .15);
-  --campo-fondo: transparent; --campo-borde: 0; --campo-radio: 0;
-  --btn-fondo: #111; --btn-texto: #f3f0e8; --btn-radio: 999px; --btn-sombra: none;
-  --btn2-fondo: #111; --btn2-texto: #f3f0e8;
-  --moneda-fondo: #111; --moneda-texto: #f3f0e8; --moneda-sombra: none;
-  --sello-fondo: #7a1fa2; --sello-radio: 50%;
-  --telon: #111;
-  --rotulo-fondo: none; --rotulo-texto: #7a1fa2; --adelanto-fondo: none; --adelanto-texto: #111; --adelanto-borde: 0; --reloj-borde: 0; --reloj-sombra: none; --reloj-radio: 0;
-  --entra: mascara .8s cubic-bezier(.2, .8, .2, 1) both; --paso-ret: 90ms;
-}
-html[data-estilo="3"] .adelanto { border-block: 2px solid #111; }
-html[data-estilo="3"] .campo input:not([type=radio]) { border-bottom: 2px solid #111; padding-inline: 0; }
 
 /* ===== 4 · Pop (Global Youth Day): azul rey y amarillo; el menta solo acompaña ===== */
-html[data-estilo="4"] {
-  --fondo-color: #0c2070;
-  --fondo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' fill='none' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M24 54q14-24 28 0t28 0' stroke='%232ee6c5' stroke-opacity='.22'/%3E%3Cpath d='M196 40l14-10M202 54l18-4M188 32l6-16' stroke='%23ffd60a' stroke-opacity='.28'/%3E%3Cpath d='M170 214q14-24 28 0t28 0' stroke='%232ee6c5' stroke-opacity='.22'/%3E%3Ccircle cx='70' cy='200' r='10' stroke='%23ffd60a' stroke-opacity='.25'/%3E%3C/svg%3E") 0 0 / 280px, radial-gradient(100% 55% at 50% 0%, #2148c4, transparent 70%), linear-gradient(#10298a, #091955);
-  --texto: #fff; --tenue: #b9c8ff; --acento: #2ee6c5; --acento-claro: #ffd60a;
-  --titulo: 'Montserrat', system-ui, sans-serif; --titulo-estilo: italic; --titulo-peso: 800; --titulo-esp: -.01em;
-  --prosa: 'Montserrat', system-ui, sans-serif; --prosa-tam: 1.05rem; --prosa-peso: 600;
-  --marca-tam: clamp(2rem, 11vw, 6.5rem); --marca-fondo: linear-gradient(#fff, #fff);
-  --logo-fondo: #091955; --logo-relleno: 1.1rem; --logo-borde: 5px solid #ffd60a; --logo-radio: 50%; --logo-sombra: 0 9px 0 rgba(0, 0, 0, .28); --logo-giro: -5deg; --logo-filtro: none;
-  --reloj-fondo: #fff; --reloj-arriba: 0; --reloj-num: #10298a; --reloj-radio: 14px; --reloj-sombra: 0 7px 0 #ffd60a;
-  --rotulo-fondo: #ffd60a; --rotulo-texto: #091955;
-  --adelanto-fondo: rgba(46, 230, 197, .14); --adelanto-texto: #fff; --adelanto-borde: 2px dashed #2ee6c5;
-  --adorno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 14' fill='none'%3E%3Cpath d='M40 9q10-12 20 0t20 0 20 0 20 0 20 0' stroke='%23ffd60a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
-  --tarjeta-fondo: #fff; --tarjeta-texto: #10298a; --tarjeta-tenue: #5567a8; --tarjeta-acento: #1f43d1;
-  --tarjeta-borde: 0; --tarjeta-radio: 22px; --tarjeta-sombra: 0 11px 0 #ffd60a; --tarjeta-giro: -1.2deg;
-  --campo-fondo: #eef2ff; --campo-borde: 2px solid #b9c6f5; --campo-radio: 12px;
-  --btn-fondo: #ffd60a; --btn-texto: #091955; --btn-radio: 999px; --btn-sombra: 0 7px 0 rgba(0, 0, 0, .32); --btn-caja: uppercase;
-  --btn2-fondo: #1f43d1; --btn2-texto: #fff;
-  --moneda-fondo: #ffd60a; --moneda-texto: #10298a; --moneda-sombra: inset 0 0 0 4px #fff, 0 5px 0 rgba(0, 0, 0, .3);
-  --sello-fondo: #10298a; --sello-radio: 50%;
-  --telon: #ffd60a;
-  --entra: rebote .7s cubic-bezier(.3, 1.7, .5, 1) both; --paso-ret: 80ms;
-}
 
 /* ===== 5 · Cine: negro, rojo telón y oro de marquesina ===== */
-html[data-estilo="5"] {
-  --fondo-color: #070505;
-  --fondo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(70% 38% at 50% 30%, rgba(240, 196, 92, .3), transparent 70%), linear-gradient(90deg, #4d0a12, transparent 22%, transparent 78%, #4d0a12), radial-gradient(120% 55% at 50% 100%, #6a0f1a, #070505 70%);
-  --texto: #f6efe0; --tenue: #b7a98f; --acento: #e0b655; --acento-claro: #f8dc8e;
-  --titulo: 'Bebas Neue', 'Montserrat', sans-serif; --titulo-esp: .14em;
-  --prosa: 'Cormorant Garamond', Georgia, serif; --prosa-tam: 1.3rem; --prosa-peso: 600;
-  --marca-tam: clamp(2.4rem, 13vw, 7rem); --marca-fondo: linear-gradient(180deg, #fff3c9, #e0b655 55%, #a97a22);
-  --logo-filtro: drop-shadow(0 0 26px rgba(240, 196, 92, .55));
-  --reloj-fondo: #0b0707; --reloj-borde: 1px solid #e0b655; --reloj-arriba: 1px solid #e0b655; --reloj-num: #f8dc8e; --reloj-sombra: 0 0 0 4px #0b0707, 0 0 0 5px rgba(224, 182, 85, .45), 0 0 26px rgba(240, 196, 92, .25);
-  --rotulo-fondo: #b3202f; --rotulo-texto: #fff3c9;
-  --adelanto-fondo: #e0b655; --adelanto-texto: #1a0e05; --adelanto-borde: 0;
-  --adorno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 14' fill='%23e0b655'%3E%3Cpath d='M0 6.5h60v1H0zM120 6.5h60v1h-60z'/%3E%3Cpath id='s' d='M90 0l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z'/%3E%3Cuse href='%23s' x='-18' transform='scale(.7) translate(30 3)'/%3E%3Cuse href='%23s' transform='scale(.7) translate(56 3)'/%3E%3C/svg%3E");
-  --tarjeta-fondo: linear-gradient(#150a0c, #0b0707); --tarjeta-texto: #f6efe0; --tarjeta-tenue: #b7a98f; --tarjeta-acento: #e0b655;
-  --tarjeta-borde: 1px solid #e0b655; --tarjeta-radio: 0; --tarjeta-sombra: 0 0 0 5px #0b0707, 0 0 0 6px rgba(224, 182, 85, .4), 0 30px 60px rgba(0, 0, 0, .7);
-  --campo-fondo: rgba(255, 255, 255, .07); --campo-borde: 1px solid rgba(224, 182, 85, .6); --campo-radio: 0;
-  --btn-fondo: linear-gradient(#c62a3a, #8e1522); --btn-texto: #fff3c9; --btn-borde: 1px solid #e0b655; --btn-radio: 0; --btn-sombra: 0 10px 26px rgba(179, 32, 47, .45); --btn-caja: uppercase;
-  --btn2-fondo: #e0b655; --btn2-texto: #1a0e05;
-  --moneda-fondo: radial-gradient(circle at 32% 28%, #fff3c4, #e0b655 45%, #8a621c); --moneda-texto: #5a3d0d; --moneda-sombra: 0 0 18px rgba(240, 196, 92, .35);
-  --sello-fondo: none; --sello-radio: 0;
-  --telon: #fff;
-  --entra: enfoca 1.4s ease both; --paso-ret: 220ms;
-}
 /* Barras de película */
-html[data-estilo="5"] body::after { content: ''; position: fixed; inset: 0; z-index: 20; pointer-events: none; border-block: clamp(14px, 4.5svh, 44px) solid #000; }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -145,7 +58,6 @@ body {
 body::before { content: ''; position: fixed; inset: 0; z-index: -2; background: var(--fondo); }
 #polvo, #confeti { position: fixed; inset: 0; pointer-events: none; }
 #polvo { z-index: -1; }
-html:not([data-estilo="1"]):not([data-estilo="5"]) #polvo { display: none; }
 #confeti { z-index: 60; }
 .demo { position: relative; z-index: 25; background: var(--gyd-amarillo); color: #1a1500; font: 600 .72rem var(--ui); text-align: center; padding: .4rem 1rem; }
 .estilos { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; padding: .45rem .4rem; background: #0b0611; font: 700 .7rem var(--ui); }
@@ -155,15 +67,6 @@ html:not([data-estilo="1"]):not([data-estilo="5"]) #polvo { display: none; }
 /* Telón que tapa el cambio de pantalla; cada estilo lo mueve distinto */
 .telon { position: fixed; inset: 0; z-index: 55; pointer-events: none; background: var(--telon); opacity: 0; transition: opacity .24s ease; }
 .telon.suave { opacity: .92; } .telon.fuerte { opacity: 1; transition-duration: .4s; }
-html[data-estilo="2"] .telon { transition: none; }
-html[data-estilo="3"] .telon { opacity: 1; transform: translateY(101%); transition: transform .24s cubic-bezier(.7, 0, .3, 1); }
-html[data-estilo="3"] .telon.suave, html[data-estilo="3"] .telon.fuerte { transform: none; }
-html[data-estilo="3"] .telon.fuerte { transition-duration: .45s; }
-html[data-estilo="4"] .telon { opacity: 1; clip-path: circle(0% at 50% 62%); transition: clip-path .24s ease-in; }
-html[data-estilo="4"] .telon.suave, html[data-estilo="4"] .telon.fuerte { clip-path: circle(150% at 50% 62%); }
-html[data-estilo="4"] .telon.fuerte { transition-duration: .45s; }
-html[data-estilo="5"] .telon.suave { opacity: .0; }
-html[data-estilo="5"] .telon { transition-duration: .5s; }
 
 h1, h2, .paso legend, .c-hola { font-family: var(--titulo); font-weight: var(--titulo-peso); font-style: var(--titulo-estilo); text-transform: var(--titulo-caja); letter-spacing: var(--titulo-esp); margin: 0; text-wrap: balance; }
 h2 { font-size: clamp(1.9rem, 8vw, 3.2rem); line-height: 1.05; margin-bottom: 1.6rem; color: var(--acento-claro); }
@@ -187,10 +90,8 @@ h2 { font-size: clamp(1.9rem, 8vw, 3.2rem); line-height: 1.05; margin-bottom: 1.
 
 .logo-caja { margin-bottom: 1.2rem; padding: var(--logo-relleno); background: var(--logo-fondo); border: var(--logo-borde); border-radius: var(--logo-radio); box-shadow: var(--logo-sombra); rotate: var(--logo-giro); line-height: 0; }
 .logo { width: clamp(130px, 38vw, 210px); height: auto; filter: var(--logo-filtro); }
-html:not([data-estilo="1"]):not([data-estilo="5"]) .logo { width: clamp(96px, 27vw, 140px); }
 .marca { font-size: var(--marca-tam); line-height: .95; background: var(--marca-fondo); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 html[data-estilo="1"].vivo .marca { animation: var(--entra), brillar 7s ease-in-out infinite; }
-html[data-estilo="4"] .marca { filter: drop-shadow(0 5px 0 #ffd60a) drop-shadow(0 10px 0 rgba(0, 0, 0, .28)); rotate: -2deg; padding-bottom: .12em; }
 .llamado { font-size: 1.3em; margin: 1.2rem 0 0; }
 .llamado::before { content: ''; display: block; width: 11rem; height: var(--adorno-alto, 0); margin: 0 auto .9rem; background: var(--adorno, none) center / contain no-repeat; }
 .rotulo { font: 700 clamp(.74rem, 3.2vw, .92rem) var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--rotulo-texto, var(--acento-claro)); background: var(--rotulo-fondo, none); padding: .5rem 1.4rem; margin: 1.7rem 0 1.1rem; }
@@ -213,19 +114,13 @@ html[data-estilo="1"] .rollo { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .6)
 html[data-estilo="1"] .vara { display: block; position: relative; z-index: 2; height: 22px; margin: 0 -12px; border-radius: 11px; background: linear-gradient(#5a3a12, #c79a4a 30%, #f3d98f 45%, #8a5f1e 75%, #3d270b); }
 html[data-estilo="1"] .carta { margin: -6px 0; border-radius: 0; box-shadow: inset 12px 0 18px -10px rgba(90, 58, 18, .55), inset -12px 0 18px -10px rgba(90, 58, 18, .55); transform-origin: top; }
 html[data-estilo="1"].vivo .entra .carta { animation: desenrolla 1.3s cubic-bezier(.3, .8, .3, 1) both; }
-html[data-estilo="4"] .carta { rotate: var(--tarjeta-giro); }
-html[data-estilo="4"] .carta::before { content: ''; position: absolute; top: -14px; left: 50%; width: 7rem; height: 28px; translate: -50% 0; rotate: -3deg; background: rgba(46, 230, 197, .9); }
-html[data-estilo="5"] .carta { text-align: center; }
 .carta { position: relative; }
 .carta p { margin: 0 0 .8em; }
 .c-hola { font-size: clamp(2rem, 9vw, 2.8rem); line-height: 1.05; color: var(--tarjeta-acento); overflow-wrap: anywhere; padding-bottom: .45em; border-bottom: 2px solid currentColor; }
 .c-faltan { font-weight: 800; margin-top: 1.2em !important; }
-.c-item { display: flex; gap: .8rem; align-items: baseline; text-align: left; }
-.c-item b { flex: none; width: 1.8em; height: 1.8em; display: grid; place-items: center; font: 800 .85em var(--ui); color: #fff; background: var(--tarjeta-acento); border-radius: var(--sello-radio); }
 .c-firma { margin: 1.3em 0 0 !important; font-style: italic; color: var(--tarjeta-tenue); min-height: 4.4rem; }
-html:not([data-estilo="5"]) .c-firma { max-width: 58%; }
+.c-firma { max-width: 58%; }
 .sello { position: absolute; right: 1.2rem; bottom: 1.2rem; width: 5rem; height: 5rem; padding: .65rem; object-fit: contain; border-radius: var(--sello-radio); background: var(--sello-fondo); rotate: -12deg; }
-html[data-estilo="5"] .sello { position: static; rotate: 0deg; margin: 0 auto; display: block; filter: drop-shadow(0 0 14px rgba(240, 196, 92, .5)); }
 .vivo .entra .sello { animation: estampa .5s cubic-bezier(.2, 1.5, .4, 1) 1.5s both; }
 
 /* ---------- Sorpresas ---------- */
@@ -244,7 +139,6 @@ html[data-estilo="5"] .sello { position: static; rotate: 0deg; margin: 0 auto; d
 .sorpresa-mini .quedan { font-size: .92rem; }
 .sorpresa-mini .quedan b { font-size: 1.3rem; }
 .quedan b { font: var(--titulo-peso) 2.1rem/1 var(--titulo); color: var(--acento-claro); }
-.nota-premio { margin: .8rem 0 0; max-width: 23rem; font: 600 .88rem var(--ui); color: var(--tenue); }
 
 /* ---------- Registro por pasos ---------- */
 .etapa[data-etapa="registro"] { justify-content: flex-start; padding-inline: .9rem; }
@@ -382,7 +276,6 @@ footer { position: relative; z-index: 21; text-align: center; padding: 0 1rem 2.
 @keyframes desenrolla { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 -20px -40px -20px); } }
 @keyframes estampa { from { opacity: 0; scale: 2.4; } }
 @keyframes cae { from { opacity: 0; transform: translateY(-40px) rotateX(540deg); } }
-@keyframes gira { to { transform: rotateY(360deg); } }
 @keyframes vuelo { from { translate: 0 0; } to { translate: 0 -6.5rem; } }
 @keyframes voltea { to { transform: rotateX(360deg); } }
 @keyframes sombra { to { scale: .45; opacity: .25; } }
