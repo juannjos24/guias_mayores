@@ -32,9 +32,16 @@ En la página: `endpoint: 'https://IP-CON-GUIONES.sslip.io/emperadores/api'`.
 |---|---|
 | Ver si responde | `curl https://…/emperadores/api` → `{"ok": true, "total": 0, "sorpresasRestantes": 20}` |
 | Bajar el Excel | `https://…/emperadores/api/excel?clave=LA_CLAVE` |
-| Correo de prueba | `sudo systemd-run --wait --pty -p EnvironmentFile=/etc/emperadores.env -p StateDirectory=emperadores -E EMP_DATOS=/var/lib/emperadores python3 /opt/emperadores/servidor.py correo` |
+| Correo de prueba | `sudo systemd-run --quiet --wait --pty -p EnvironmentFile=/etc/emperadores.env -p DynamicUser=yes -p StateDirectory=emperadores -E EMP_DATOS=/var/lib/emperadores python3 /opt/emperadores/servidor.py correo` |
 | Reiniciar sorpresas (borra todo) | igual que arriba, con `reiniciar` en vez de `correo` |
 | Bitácora | `journalctl -u emperadores -f` |
 
 Los datos están en `/var/lib/emperadores/` (`registros.db` y `Registro Emperadores.xlsx`).
 Para probar otra vez desde el mismo dispositivo: `?nuevo=1` en la dirección de la invitación.
+
+## Instalación actual
+
+Instalado el 30 de diciembre de 2026 en `https://18-226-82-148.sslip.io/emperadores/api`, con un sitio propio de nginx
+(`/etc/nginx/sites-available/emperadores`) independiente del de pastoral. Tras cambiar `/etc/emperadores.env`:
+`sudo systemctl restart emperadores`. Si la IP de la instancia cambia hay que repetir el certificado con el
+nombre nuevo y actualizar `endpoint` en `assets/js/config.js`.

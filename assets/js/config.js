@@ -38,11 +38,12 @@ window.CONFIG = {
      orden de llegada de la hoja. */
   formulario: '',
 
-  /* VÍA 1 — URL de la app web de Google Apps Script (termina en /exec).
-     Guarda el registro en la hoja de cálculo, manda el correo con el Excel adjunto
-     y devuelve cuántas sorpresas quedan. Ver backend/Code.gs y el README.
+  /* VÍA 1 — Backend que guarda el registro, manda el correo con el Excel adjunto y devuelve
+     cuántas sorpresas quedan. Hoy es el servidor propio (carpeta servidor/, ver servidor/LEEME.md).
+     También sirve la URL /exec de Google Apps Script (backend/Code.gs).
+     OJO: la dirección lleva la IP del servidor; si la IP cambia hay que actualizarla aquí.
      Mientras esté vacío la página funciona en MODO DEMOSTRACIÓN (no guarda nada). */
-  endpoint: '',
+  endpoint: 'https://18-226-82-148.sslip.io/emperadores/api',
 
   /* VÍA 2 (respaldo, opcional) — servicio de formularios que dispara un correo por su cuenta,
      por si la vía 1 falla. Ej. FormSubmit: 'https://formsubmit.co/ajax/TU_TOKEN'
