@@ -368,7 +368,7 @@ function recoger() {
     telefono: digitos(form.telefono.value), correo: limpio(form.correo.value, 120).toLowerCase(), clubVirtual: form.clubVirtual.checked ? 'Sí' : 'No', alergias: limpio(form.alergias.value, 200) || 'Ninguna',
     responsable: menor ? limpio(form.responsable.value, 120) : '',
     responsableTelefono: menor ? digitos(form.responsableTelefono.value) : '',
-    playera: ya ? 'Ya la pidió con otro club o con Sociedad de Jóvenes' : 'Pedir con el club',
+    playera: ya ? 'Con otro club' : 'Pedir con el club',
     corte: ya ? '' : TALLAS[sel.corte].nombre, talla: ya ? '' : sel.talla, medidas: ya ? '' : `${w} × ${h} cm`,
     plataforma: c.plataforma, seguro: c.seguro, costoPlayera: c.playera, total: c.total,
     invitacion: INVITADO, sitio: form.sitio.value, llave: llaveRev,
@@ -380,7 +380,7 @@ function filasResumen(d) {
     ['Registro', d.tipo], ['Nombre', `${d.nombre} ${d.apellidos}`], ['Sexo y edad', `${d.sexo}, ${d.edad} años`], ['Nacimiento', d.nacimiento],
     ['Teléfono', d.telefono], ['Correo', d.correo], ['Cuenta en Club Virtual', d.clubVirtual], ['Alergias', d.alergias],
     d.responsable ? ['Responsable', `${d.responsable} · ${d.responsableTelefono}`] : null,
-    ['Playera', d.talla ? `${d.corte} talla ${d.talla}` : 'Ya la pedí con otro club o con la Sociedad de Jóvenes'],
+    ['Playera', d.talla ? `${d.corte} talla ${d.talla}` : 'Con otro club'],
     ['Total a pagar', `$${d.total} MXN (${desglose(d)}), antes del ${CFG.pagoFechaLimite}`],
   ].filter(Boolean);
 }
@@ -441,9 +441,9 @@ function pintarResultado(v, recien) {
   }
   $('#exito-texto').textContent = v.demo ? ''
     : (v.duplicado ? 'Ya teníamos tu registro. ' : `Tu ${v.tipo.toLowerCase()} quedó lista. `)
-      + (v.talla ? `Apartamos tu playera ${v.corte.toLowerCase()} talla ${v.talla}.` : 'Tu playera ya la tienes pedida por otro lado.')
+      + (v.talla ? `Apartamos tu playera ${v.corte.toLowerCase()} talla ${v.talla}.` : 'Tu playera la tienes con otro club.')
       + (v.total ? ` Tu inscripción es de $${v.total} MXN (${desglose(v)}), a pagar antes del ${CFG.pagoFechaLimite}.` : '');
-  $('#exito-fecha').textContent = CFG.lugar ? `Nos vemos en ${CFG.lugar}.` : '';
+  $('#exito-fecha').textContent = CFG.firma || '';
 }
 
 async function enviar(d) {
