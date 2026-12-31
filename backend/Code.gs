@@ -24,7 +24,7 @@ const CFG = {
 const H_REG = ['Folio', 'Fecha', 'Tipo', 'Nombre', 'Apellidos', 'Sexo', 'Edad', 'Menor de edad', 'Teléfono', 'Alergias',
   'Responsable', 'Tel. responsable', 'Playera GYD', 'Corte', 'Talla', 'Medidas', 'Sorpresa', 'Invitación', 'Correo', 'Nacimiento', 'Club Virtual', 'Plataforma', 'Seguro', 'Playera $', 'Total a pagar'];
 const H_PLA = ['Folio', 'Nombre completo', 'Teléfono', 'Estatus', 'Corte', 'Talla', 'Monto a pagar', 'Pagado', 'Saldo', 'Entregada', 'Notas'];
-const YA = 'Ya la pidió con Sociedad de Jóvenes';
+const YA = 'Ya la pidió con otro club o con Sociedad de Jóvenes';   // debe ser idéntico al texto que manda app.js
 
 /* ---------- Ejecutar UNA vez desde el editor: crea las hojas y pide los permisos ---------- */
 function setup() {
@@ -39,7 +39,7 @@ function setup() {
   c.getRange(1, 1, 7, 1).setValues([
     ['Cómo usar este libro'],
     ['1. «Registros» se llena sola con cada registro de la invitación. No borres ni reordenes filas.'],
-    ['2. «Playeras» es el concentrado: quién ya la pidió con la Sociedad de Jóvenes y quién la pide con el club.'],
+    ['2. «Playeras» es el concentrado: quién ya la pidió con otro club o con la Sociedad de Jóvenes y quién la pide con el club.'],
     ['3. En «Playeras» llena solo las celdas amarillas: Pagado, Entregada y Notas.'],
     ['4. «Resumen» se recalcula solo con cada registro y cada vez que editas «Playeras».'],
     ['5. Cada registro manda un correo con este libro adjunto en Excel: es tu respaldo.'],
@@ -52,10 +52,37 @@ function setup() {
 }
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Emperadores').addItem('Actualizar resumen', 'actualizarResumen').addToUi();
+  SpreadsheetApp.getUi().createMenu('Emperadores')
+    .addItem('Actualizar resumen', 'actualizarResumen')
+    .addSeparator()
+    .addItem('Enviar un registro de prueba', 'registroDePrueba')
+    .addItem('Borrar todos los registros (reinicia las sorpresas)', 'reiniciar')
+    .addToUi();
 }
 function onEdit(e) {
   if (e && e.range.getSheet().getName() === 'Playeras') actualizarResumen();
+}
+
+/* ---------- Pruebas (menú «Emperadores» de la hoja, o desde el editor) ---------- */
+/** Simula un registro completo: lo guarda en la hoja y manda el correo con el Excel, igual que la página. */
+function registroDePrueba() {
+  const n = total_() + 1;
+  const r = JSON.parse(doPost({ postData: { contents: JSON.stringify({
+    tipo: 'Inscripción', nombre: 'Prueba ' + n, apellidos: 'Borrar', sexo: 'Hombre', edad: 25, nacimiento: '15/05/2001',
+    telefono: '55000000' + ('0' + (n % 100)).slice(-2), correo: 'prueba' + n + '@ejemplo.com', clubVirtual: 'No', alergias: 'Ninguna',
+    playera: 'Pedir con el club', corte: 'Caballero', talla: 'M', medidas: '53 × 74 cm', invitacion: 'PRUEBA' }) } }).getContent());
+  const msg = r.ok ? 'Registro de prueba #' + r.folio + (r.sorpresa ? ' (con sorpresa)' : ' (sin sorpresa)') + '. Revisa la hoja «Registros» y tu correo.' : 'No se pudo: ' + r.mensaje;
+  try { SpreadsheetApp.getUi().alert(msg); } catch (err) { console.log(msg); }
+}
+/** Borra TODOS los registros (hojas Registros y Playeras). El contador de sorpresas vuelve a empezar. */
+function reiniciar() {
+  const ui = SpreadsheetApp.getUi();
+  if (ui.alert('Borrar todos los registros', 'Se borran todas las filas de «Registros» y «Playeras» y las sorpresas vuelven a ' + CFG.SORPRESAS
+    + '. No se puede deshacer. Úsalo solo para limpiar las pruebas antes de abrir el registro.', ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ['Registros', 'Playeras'].forEach((n) => { const h = ss.getSheetByName(n); if (h && h.getLastRow() > 1) h.deleteRows(2, h.getLastRow() - 1); });
+  actualizarResumen();
+  ui.alert('Listo. Para volver a registrarte desde el mismo celular, abre la invitación con ?nuevo=1 al final de la dirección.');
 }
 
 /* ---------- GET: cuántas sorpresas quedan ---------- */
@@ -139,7 +166,7 @@ function actualizarResumen() {
     ['Sorpresas restantes', Math.max(0, CFG.SORPRESAS - R.length)],
     ['', ''],
     ['PLAYERAS GLOBAL YOUTH DAY', ''],
-    ['Ya la pidieron con Sociedad de Jóvenes', P.length - pedir.length],
+    ['Ya la pidieron con otro club o Sociedad de Jóvenes', P.length - pedir.length],
     ['La piden con el club', pedir.length],
     ['Precio por playera (MXN)', CFG.PRECIO],
     ['Total a cobrar', cobrar],

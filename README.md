@@ -72,12 +72,22 @@ Si cambias `Code.gs` después: **Implementar → Gestionar implementaciones → 
 El correo llega a la cuenta dueña de la hoja; para otro correo, llena `EMAIL` en `Code.gs`
 (así tu correo no queda publicado en el repositorio).
 
+### Probar y reiniciar
+
+En la hoja de cálculo aparece el menú **Emperadores** (recarga la hoja si no lo ves):
+
+- **Enviar un registro de prueba**: guarda una fila y manda el correo con el Excel, sin abrir la página.
+- **Borrar todos los registros (reinicia las sorpresas)**: deja «Registros» y «Playeras» vacías. Las sorpresas
+  se cuentan por número de filas, así que vuelven a 20. Úsalo solo antes de abrir el registro.
+
+Para registrarte otra vez desde el mismo dispositivo agrega `?nuevo=1` a la dirección.
+
 ### El libro
 
 | Hoja | Contenido |
 |---|---|
 | Registros | Todo lo que llega: folio, fecha, tipo, datos, responsable, playera, si ganó sorpresa |
-| Playeras | Concentrado: quién **ya la pidió con Sociedad de Jóvenes** y quién la pide con el club, con Monto, Pagado, Saldo, Entregada y Notas (celdas amarillas = captura) |
+| Playeras | Concentrado: quién **ya la pidió con otro club o con Sociedad de Jóvenes** y quién la pide con el club, con Monto, Pagado, Saldo, Entregada y Notas (celdas amarillas = captura) |
 | Resumen | Totales, sorpresas restantes, cobranza y pedido por talla |
 | Cómo usar | Instrucciones |
 
