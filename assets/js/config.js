@@ -17,7 +17,7 @@ window.CONFIG = {
   /* Modo revisión (solo la directiva): se abre entrando una vez con ?k=LA_LLAVE. La llave se borra de la
      dirección al instante y queda guardada en ese dispositivo. Aquí solo va su huella (SHA-256), no la llave.
      Sin la llave nadie puede saltarse el conteo, y el servidor tampoco acepta registros antes de la fecha. */
-  llaveHash: '671a48c23f3b789285219d1acfb3b5a41d2f6841600e57c957d7e8c4dd5183ba',
+  llaveHash: '',   // vacío = modo revisión APAGADO (producción). Para reactivarlo se pone aquí la huella de una llave nueva
 
   /* Sorpresa para los primeros registros */
   sorpresas: 20,

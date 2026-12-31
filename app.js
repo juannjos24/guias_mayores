@@ -126,7 +126,7 @@ const Confeti = (() => {
 })();
 
 /* ---------- Un solo registro por dispositivo (cookie + localStorage) ---------- */
-const LLAVE = 'emperadores_registrado';
+const LLAVE = 'emperadores_inscrito';         // nombre nuevo: los candados de las pruebas dejan de contar
 const Candado = {
   leer() {
     try { const ls = leer(LLAVE); if (ls) return JSON.parse(ls); } catch (e) { /* dato corrupto */ }
