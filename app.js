@@ -35,7 +35,7 @@ if (INVITADO) {
 } else {
   $$('[data-min]').forEach((el) => { el.textContent = el.textContent.charAt(0).toUpperCase() + el.textContent.slice(1); });
 }
-$('#demo').hidden = !!(CFG.endpoint || CFG.respaldoUrl);
+$('#demo').hidden = !!(CFG.endpoint || CFG.respaldoUrl || CFG.formulario);
 
 /* ---------- Estilo: solo queda el 1 (Imperial). ?e=1 abre el modo revisión ---------- */
 function ponerEstilo(e) {
@@ -184,8 +184,8 @@ function pintarSorpresas(restantes) {
   const total = CFG.sorpresas, usadas = clamp(total - restantes, 0, total);
   $('#monedas').innerHTML = Array.from({ length: total }, (_, i) =>
     `<span class="${i < usadas ? 'usada' : ''}" style="--i:${i}"><b>E</b></span>`).join('');
-  $('#quedan').innerHTML = restantes > 0
-    ? `Quedan <b>${restantes}</b> de ${total} sorpresas.`
+  $('#quedan').innerHTML = !CFG.endpoint ? 'Se entregan por orden de registro.'      // sin la vía 1 no hay contador en vivo
+    : restantes > 0 ? `Quedan <b>${restantes}</b> de ${total} sorpresas.`
     : 'Por ahora ya no quedan sorpresas, pero tu lugar en el club sigue esperándote.';
 }
 pintarSorpresas(CFG.sorpresas);
@@ -433,8 +433,26 @@ function pintarResultado(v, recien) {
   $('#exito-fecha').textContent = CFG.lugar ? `Nos vemos en ${CFG.lugar}.` : '';
 }
 
+/** Formulario de Google: del «enlace prellenado» salen la dirección de envío y qué pregunta es cada dato. */
+function leerFormulario() {
+  try {
+    const u = new URL(CFG.formulario), mapa = {};
+    u.searchParams.forEach((v, k) => { if (k.startsWith('entry.')) mapa[v.trim().toLowerCase()] = k; });
+    return Object.keys(mapa).length ? { url: u.origin + u.pathname.replace(/\/[^/]*$/, '/formResponse'), mapa } : null;
+  } catch (e) { return null; }
+}
+async function enviarFormulario(d) {
+  const f = leerFormulario();
+  if (!f) return false;
+  if (d.sitio) return true;                                         // campo trampa: lo llenó un bot, no se manda
+  const cuerpo = new URLSearchParams();
+  for (const [k, v] of Object.entries(d)) { const id = f.mapa[k.toLowerCase()]; if (id) cuerpo.append(id, String(v)); }
+  // Google no deja leer la respuesta desde otra página (no-cors): si la red no falla, se da por entregado
+  try { await fetch(f.url, { method: 'POST', mode: 'no-cors', body: cuerpo }); return true; } catch (e) { return false; }
+}
+
 async function enviar(d) {
-  if (!CFG.endpoint && !CFG.respaldoUrl) { await wait(700); return { ok: true, demo: true }; }
+  if (!CFG.endpoint && !CFG.respaldoUrl && !CFG.formulario) { await wait(700); return { ok: true, demo: true }; }
   // Las dos vías salen a la vez y son independientes: si una falla, la otra conserva el registro.
   const via1 = CFG.endpoint
     ? fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
@@ -446,9 +464,9 @@ async function enviar(d) {
         body: JSON.stringify({ _subject: `Registro Emperadores: ${d.nombre} ${d.apellidos}`, _template: 'table', ...plano }) })
         .then((r) => r.ok).catch(() => false)
     : Promise.resolve(false);
-  const [r1, r2] = await Promise.all([via1, via2]);
+  const [r1, r2, r3] = await Promise.all([via1, via2, CFG.formulario ? enviarFormulario(d) : false]);
   if (r1 && r1.ok) return r1;
-  if (r2) return { ok: true, respaldo: true };
+  if (r2 || r3) return { ok: true, respaldo: true };
   return { ok: false, mensaje: r1 && r1.mensaje };
 }
 

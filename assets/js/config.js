@@ -30,6 +30,14 @@ window.CONFIG = {
   playeraPrecio: 120,
   playeraFechaLimite: '12 de enero',
 
+  /* VÍA SIN SCRIPT — Formulario de Google. No necesita Apps Script: la página manda el registro al
+     formulario, las respuestas caen en su hoja de cálculo (privada, en tu Drive; se baja como Excel)
+     y Google te avisa por correo de cada respuesta. Pega aquí el «enlace prellenado» del formulario,
+     llenando cada pregunta con el nombre de su dato (tipo, nombre, apellidos…). Pasos en el README.
+     Por esta vía la página no puede saber quién ganó sorpresa: lo confirma la directiva con el
+     orden de llegada de la hoja. */
+  formulario: '',
+
   /* VÍA 1 — URL de la app web de Google Apps Script (termina en /exec).
      Guarda el registro en la hoja de cálculo, manda el correo con el Excel adjunto
      y devuelve cuántas sorpresas quedan. Ver backend/Code.gs y el README.

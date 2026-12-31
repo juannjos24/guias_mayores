@@ -55,6 +55,32 @@ plataforma ($30, o $15 si ya tiene cuenta en Club Virtual) + seguro ($60) + play
 Los montos y la fecha límite de pago están en `assets/js/config.js` (`cuotaPlataforma`, `cuotaPlataformaConCuenta`,
 `cuotaSeguro`, `playeraPrecio`, `pagoFechaLimite`) y repetidos en `CFG` de `backend/Code.gs`: si cambias uno, cambia los dos.
 
+## Guardar los registros sin Apps Script (Formulario de Google)
+
+Si no puedes usar Apps Script, esta vía no necesita ningún script. La página manda cada registro a un
+Formulario de Google; las respuestas quedan en su hoja de cálculo, en tu Drive, nunca en GitHub.
+
+1. En [forms.google.com](https://forms.google.com) crea un formulario con una pregunta de **respuesta corta** por
+   cada dato, ninguna obligatoria. Usa estos nombres como título de cada pregunta:
+   `tipo`, `nombre`, `apellidos`, `sexo`, `edad`, `nacimiento`, `telefono`, `correo`, `clubVirtual`, `alergias`,
+   `responsable`, `responsableTelefono`, `playera`, `corte`, `talla`, `medidas`, `plataforma`, `seguro`,
+   `costoPlayera`, `total`, `invitacion`.
+2. En **Configuración → Respuestas**: sin "Recopilar direcciones de correo" y sin "Limitar a 1 respuesta"
+   (el formulario no debe pedir iniciar sesión).
+3. En **Respuestas**: **Vincular con Hojas de cálculo** (ahí queda el Excel: Archivo → Descargar → .xlsx) y en el
+   menú ⋮ activa **Recibir notificaciones por correo electrónico de respuestas nuevas**.
+4. Menú ⋮ del formulario → **Obtener enlace prellenado**. En cada pregunta escribe su propio nombre
+   (en `tipo` escribe `tipo`, en `nombre` escribe `nombre`…), pulsa **Obtener enlace** y cópialo.
+5. Pega ese enlace completo en `formulario` de `assets/js/config.js`.
+
+Prueba con un registro desde la página y revisa que la fila llegue completa a la hoja: si una pregunta quedó
+sin su nombre en el enlace, esa columna llega vacía y la página no puede avisarlo.
+
+Límites de esta vía: el correo de Google solo avisa que hay una respuesta nueva (los datos están en la hoja);
+para recibir los datos en el correo agrega además `respaldoUrl`. La página no cuenta registros, así que al final
+dice "la directiva te confirmará si alcanzaste sorpresa": los ganadores son las primeras 20 filas de la hoja.
+Para reiniciar una prueba borra las filas de la hoja (o las respuestas en el formulario).
+
 ## Conectar el backend (una sola vez, 5 minutos)
 
 GitHub Pages no ejecuta PHP ni nada de servidor. El registro se manda a un script gratuito en tu
