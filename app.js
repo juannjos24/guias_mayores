@@ -430,7 +430,7 @@ function pintarResultado(v, recien) {
   } else if (v.sorpresa) {
     $('#exito-titulo').textContent = `¡${nombre}, ganaste una sorpresa!`;
     premio.classList.add('gano');
-    premio.innerHTML = `<b>La sorpresa es tuya</b>Fuiste el registro número ${v.folio} de los primeros ${CFG.sorpresas}. Te la entregamos en el club.`;
+    premio.innerHTML = `<b>La sorpresa es tuya</b>Fuiste el registro número ${v.folio} de los primeros ${CFG.sorpresas}. Recíbela el 23 de enero en la iniciación.`;
   } else if (v.folio) {
     $('#exito-titulo').textContent = `¡Bienvenid${o} a ${CFG.club}, ${nombre}!`;
     premio.classList.add('no-gano');

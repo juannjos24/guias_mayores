@@ -10,7 +10,7 @@ window.CONFIG = {
      al terminar se habilita "Revelar mi invitación" y el registro.
      Formato ISO con zona horaria de CDMX (-06:00).
      Para verla antes: modo revisión (ver llaveHash, abajo). */
-  inicio: '2027-01-01T00:00:00-06:00',
+  inicio: '2027-01-01T12:00:00-06:00',   // 1 de enero, 12:00 del día: hora de revelación oficial
   lugar: 'Iglesia Adventista de Portales',
 
   /* Modo revisión (solo la directiva): se abre entrando una vez con ?k=LA_LLAVE. La llave se borra de la

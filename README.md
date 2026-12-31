@@ -128,7 +128,7 @@ Mientras `endpoint` esté vacío, la página corre en **modo demostración** (lo
 
 ## Pendientes
 
-- Confirmar la **fecha del conteo** (`inicio`) y el lugar en `config.js` (hoy: 1 de enero de 2027, 12:00 a. m.).
+- Confirmar la **fecha del conteo** (`inicio`) y el lugar en `config.js` (hoy: 1 de enero de 2027, 12:00 del día).
   Ojo: el registro abre cuando termina el conteo y la playera se pide antes del 12 de enero.
 - Opcional: poner la misma fecha en `ABRE` de `Code.gs` para que el backend tampoco acepte registros antes.
 - Conectar el backend y pegar el `endpoint`.

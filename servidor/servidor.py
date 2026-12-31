@@ -28,7 +28,7 @@ SORPRESAS = int(E('EMP_SORPRESAS', '20'))
 PRECIO, PLATAFORMA, PLATAFORMA_CUENTA, SEGURO = (int(E(k, d)) for k, d in
     (('EMP_PRECIO', '120'), ('EMP_PLATAFORMA', '30'), ('EMP_PLATAFORMA_CON_CUENTA', '15'), ('EMP_SEGURO', '60')))
 PAGO_LIMITE = E('EMP_PAGO_LIMITE', '31 de enero')
-ABRE = E('EMP_ABRE', '')                      # opcional: '2027-01-01T00:00:00-06:00'
+ABRE = E('EMP_ABRE', '')                      # opcional: '2027-01-01T12:00:00-06:00'
 LLAVE = E('EMP_LLAVE', '')                    # llave del modo revisión: con ella sí se registra antes de ABRE
 GMAIL_USUARIO, GMAIL_CLAVE = E('EMP_GMAIL_USUARIO', ''), E('EMP_GMAIL_CLAVE', '').replace(' ', '')
 CORREO_PARA = E('EMP_CORREO_PARA', '') or GMAIL_USUARIO          # varios separados por coma
@@ -170,7 +170,7 @@ def cuerpo_correo(r, inscrito=False):
     if inscrito:
         sub = 'Tu registro quedó sellado · folio #%s' % r['folio']
         titulo = x('¡Bienvenid%s, %s!' % ('a' if r['sexo'] == 'Mujer' else 'o', r['nombre'].split(' ')[0]))
-        mensaje = ('¡Ganaste una de las %s sorpresas! Te la entregamos en el club. ' % SORPRESAS if gano else '') + \
+        mensaje = ('¡Ganaste una de las %s sorpresas! Recíbela el 23 de enero en la iniciación. ' % SORPRESAS if gano else '') + \
                   'Estos son los datos que registraste. Si algo está mal, responde a este correo.'
         nota = '<p style="margin:12px 0 4px;color:#2b1d0e;font-family:Georgia,serif;font-size:15px;line-height:1.5">%s</p>' % x(mensaje)
         saludo = '%s\n%s\n\n' % ('¡Bienvenid%s a Emperadores!' % ('a' if r['sexo'] == 'Mujer' else 'o'), mensaje)
